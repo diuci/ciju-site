@@ -8,6 +8,7 @@ import { loadAll } from './load.mjs';
 
 const read = p => fs.readFileSync(p, 'utf8');
 const exists = p => fs.existsSync(p);
+const contentRoot = process.env.CONTENT_ROOT || '../k12-chinese-poetry';
 
 test('产品配置只保留好词好句栏目与正式域名', () => {
   assert.equal(SITE.name, '好词好句');
@@ -32,11 +33,11 @@ test('出处元数据与同作品推荐依赖保留，原文全文不进入装�
   for (const mod of ['datacache.js', 'records.js', 'card.js', 'meta.js', 'today.js', 'related.js', 'db.js', 'hashsearch.js']) {
     assert.ok(exists(path.join('assets/js', mod)), `${mod} 必须保留`);
   }
-  assert.ok(exists('../k12-chinese-poetry/data/ciju.json'), '正式构建必须使用文本内容仓产物');
-  assert.ok(exists('../k12-chinese-poetry/data/ciju-supplement.json'), '辅助内容必须来自文本内容仓');
+  assert.ok(exists(path.join(contentRoot, 'data/ciju.json')), '正式构建必须使用文本内容仓产物');
+  assert.ok(exists(path.join(contentRoot, 'data/ciju-supplement.json')), '辅助内容必须来自文本内容仓');
   assert.equal(exists('data/world-history.json'), false, '站点仓不得保留历史内容副本');
   assert.equal(exists('build/_jq_data.mjs'), false, '站点仓不得保留节气内容副本');
-  assert.ok(exists('../k12-chinese-poetry/ciju/archive/词句数据.xlsx'), '原始 Excel 应归档在内容仓');
+  assert.ok(exists(path.join(contentRoot, 'ciju/archive/词句数据.xlsx')), '原始 Excel 应归档在内容仓');
   assert.ok(exists('archive/pre-product-simplification-2026-11-28/build/works.mjs'));
   assert.ok(exists('archive/retired-works-games/assets/js/games.js'));
 });

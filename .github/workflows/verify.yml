@@ -32,8 +32,8 @@ jobs:
       - run: npm ci
       - run: npm run check:core
       - run: npm run audit
-      - run: npm test
       - run: npm run build
+      - run: npm test
       - run: npm run fronttest
       - run: npm run wtest
       - run: npm run uitest
