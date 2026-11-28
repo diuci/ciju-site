@@ -1,0 +1,42 @@
+name: 构建并校验好词好句
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ciju-verify
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: 检出文本内容仓
+        uses: actions/checkout@v5
+        with:
+          repository: diuci/k12-chinese-poetry
+          path: content
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:core
+      - run: npm run audit
+      - run: npm test
+      - run: npm run build
+        env:
+          CONTENT_ROOT: ${{ github.workspace }}/content
+      - run: npm run fronttest
+      - run: npm run wtest
+      - run: npm run uitest
+      - run: npm run accept
+      - run: npm run smoke
+      - run: npm run check

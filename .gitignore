@@ -1,0 +1,9 @@
+node_modules/
+www/
+.build/
+_shots/
+.workbuddy/
+data/词句数据.xlsx
+data/supplement*.json
+.DS_Store
+Thumbs.db

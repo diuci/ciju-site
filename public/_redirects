@@ -1,0 +1,16 @@
+# Netlify: retired product routes return a hard 410.
+# GitHub Pages ignores this file; Cloudflare Pages only supports 301/302/303/307/308/200
+# and ignores unsupported 410 rules. On those hosts the first request is 404;
+# after the new Service Worker activates, retired routes return 410.
+/works /gone.html 410
+/works/* /gone.html 410
+/games /gone.html 410
+/games/* /gone.html 410
+/data/works.json /gone.html 410
+/data/works.json.gz /gone.html 410
+/data/works.meta.json /gone.html 410
+/data/works.meta.json.gz /gone.html 410
+/data/games.json /gone.html 410
+/data/games.json.gz /gone.html 410
+/data/puzz.json /gone.html 410
+/data/puzz.json.gz /gone.html 410

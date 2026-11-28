@@ -1,0 +1,36 @@
+{
+  "name": "ciju",
+  "version": "0.1.0",
+  "private": true,
+  "description": "词句 — 按此刻的处境找好词好句",
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "dev": "node build/build.mjs && node build/serve.mjs",
+    "serve": "node build/serve.mjs",
+    "check": "node build/check.mjs && node build/check-imports.mjs",
+    "audit": "node build/audit.mjs",
+    "candidates": "node build/candidates.mjs",
+    "test": "node --test build/ciju.test.mjs",
+    "ci": "node build/clean-env.mjs && node build/audit.mjs && node --test build/ciju.test.mjs && node build/build.mjs && node build/records.test.mjs && node build/worker.test.mjs && node build/searchui.test.mjs && node build/nobrotli.test.mjs && node build/accept.test.mjs && node build/lang.test.mjs && node build/works.test.mjs && node build/games.test.mjs && node build/puzz.test.mjs && node build/smoke.mjs && (node build/run-ui.mjs build/lang-ui.test.mjs || node build/run-ui.mjs build/lang-ui.test.mjs) && (node build/run-ui.mjs build/works-ui.test.mjs || node build/run-ui.mjs build/works-ui.test.mjs) && (node build/run-ui.mjs build/works-e2e.test.mjs || node build/run-ui.mjs build/works-e2e.test.mjs) && (node build/run-ui.mjs build/games-ui.test.mjs || node build/run-ui.mjs build/games-ui.test.mjs) && (node build/run-ui.mjs build/games-audit.test.mjs || node build/run-ui.mjs build/games-audit.test.mjs) && node build/check.mjs && node build/check-imports.mjs && node build/fingerprint.mjs",
+    "fronttest": "node build/records.test.mjs",
+    "wtest": "node build/worker.test.mjs",
+    "uitest": "node build/searchui.test.mjs",
+    "accept": "node build/accept.test.mjs",
+    "smoke": "node build/smoke.mjs",
+    "worksui": "node build/works-ui.test.mjs",
+    "gamesui": "node build/games-ui.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "msgpack-lite": "^0.1.26",
+    "opencc-js": "^1.4.1",
+    "pinyin-pro": "^3.28.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.62.1"
+  }
+}

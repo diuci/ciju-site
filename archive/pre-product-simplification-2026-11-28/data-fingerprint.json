@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-08-22T23:48:01.916Z",
+  "totals": {
+    "pieces": 11392,
+    "scenes": 272,
+    "moods": 123,
+    "places": 178,
+    "authors": 1114,
+    "yiming": 0
+  },
+  "composition": {
+    "classic": 6069,
+    "modern": 4113,
+    "world": 1210,
+    "classicPct": 53.3
+  },
+  "quality": {
+    "noBaihua": 75,
+    "noNote": 0,
+    "noScene": 0,
+    "noWork": 3583,
+    "worldNoOriginal": 217,
+    "thinScenes20": 17,
+    "warnings": 0
+  },
+  "works": {
+    "count": 3049,
+    "chars": 215350
+  },
+  "fingerprint": "5811cbd6287af15c"
+}

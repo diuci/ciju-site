@@ -1,0 +1,42 @@
+{
+  "name": "ciju",
+  "version": "0.1.0",
+  "private": true,
+  "description": "词句 — 按此刻的处境找好词好句",
+  "type": "module",
+  "scripts": {
+    "sync:core": "node ../diuci-core/tools/sync.mjs --target .",
+    "check:core": "node build/check-core.mjs",
+    "typecheck": "vue-tsc --noEmit",
+    "prebuild": "node build/check-core.mjs",
+    "build": "node build/build.mjs",
+    "dev": "node build/build.mjs && node build/serve.mjs",
+    "serve": "node build/serve.mjs",
+    "check": "npm run check:core && node build/check.mjs && node build/check-imports.mjs",
+    "audit": "node build/audit.mjs",
+    "test": "node --test build/ciju.test.mjs build/product.test.mjs",
+    "ci": "npm run check:core && node build/audit.mjs && npm test && npm run build && npm run fronttest && npm run wtest && npm run uitest && node build/nobrotli.test.mjs && npm run accept && node build/lang.test.mjs && node build/product.test.mjs && npm run smoke && npm run productui && node build/check.mjs && node build/check-imports.mjs && node build/fingerprint.mjs",
+    "fronttest": "node build/records.test.mjs",
+    "wtest": "node build/worker.test.mjs",
+    "uitest": "node build/searchui.test.mjs",
+    "accept": "node build/accept.test.mjs",
+    "smoke": "node build/smoke.mjs",
+    "productui": "node build/run-ui.mjs build/product-ui.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "msgpack-lite": "^0.1.26",
+    "pinyin-pro": "^3.28.2",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.9",
+    "@vue/server-renderer": "^3.5.13",
+    "playwright-core": "^1.62.1",
+    "typescript": "^5.6.0",
+    "vite": "^8.3.3",
+    "vue-tsc": "^3.0.0"
+  }
+}
