@@ -107,7 +107,7 @@ export async function mountRelated(root = document) {
     const relRecs = await getCards([...need]);
     const relOf = new Map(relRecs.map(r => [r._gid, r]));
     for (const [card, chosen] of plan) {
-      const items = chosen.map(g => relOf.get(g)).filter(Boolean);
+      const items = chosen.map(g => relOf.get(g)).filter(r => r && r.rec !== false);
       if (!items.length || card.querySelector('.q-rel')) continue;
       card.insertAdjacentHTML('beforeend',
         '<div class="q-rel"><div class="q-rel-h">类似此刻</div>'

@@ -181,7 +181,7 @@ writeJSON('data/geo.json', geoJson);
 // groups: id → {name,tag}；jq: 数组（节气文化数据，详情页与首页 jq 视图复用）。
 const metaJson = {
   scenes: Object.fromEntries(D.scenes.map(s => [s.id, { name: s.name, desc: s.desc || '', g: s.g }])),
-  moods: Object.fromEntries(D.moods.map(m => [m.id, { name: m.name, desc: m.desc || '' }])),
+  moods: Object.fromEntries(D.moods.map(m => [m.id, { name: m.name, desc: m.desc || '', aliases: m.aliases || [] }])),
   places: Object.fromEntries(D.places.map(p => [p.id, { name: p.name, desc: p.desc || '' }])),
   // authors: slug → 名；aslug: 名 → slug（相关推荐要用 slug 打 #a 分面，而记录里存的是名）
   authors: Object.fromEntries((D.authors || []).map(a => [a.slug, { name: a.name, d: a.d || '', folk: !!a.folk, era: a.era || '' }])),

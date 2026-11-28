@@ -110,7 +110,7 @@ export function authorsIndexPage(D) {
   <div class="wrap">
     <nav class="crumb"><a href="${R1}">首页</a> › <span>作者</span></nav>
     <h1>全部作者</h1>
-    <p class="lead">上面一条导航按序列出全部 ${navItems.length} 个分类——民间按来源分（典籍、古诗民谚、节令联语、现代话语），署名作者按时期分。点任一项直达对应区块；所有分类平级，没有主次之分。</p>
+    <p class="lead">想看看这句话是谁写的？按民间来源和年代，找到你想认识的作者。</p>
   </div>
 </section>`;
 
@@ -148,7 +148,7 @@ export function searchPage(D) {
   <div class="wrap">
     <nav class="crumb"><a href="${R1}">首页</a> › <span>搜索</span></nav>
     <h1>搜一句</h1>
-    <p class="lead">搜句子、搜作者、搜出处，或者直接搜你此刻的处境。空格分开就是「几个词都要有」，打拼音也能找（如 <code>libai</code> / <code>my</code>）。</p>
+    <p class="lead">输入一个词，找找有没有那句刚好适合你的话。也可以直接搜作者或出处。</p>
   </div>
 </section>`;
   // 三种搜法 + 分面筛选的按钮全部走同一套 data-f / data-v 钩子，

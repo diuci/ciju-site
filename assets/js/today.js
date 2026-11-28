@@ -128,8 +128,8 @@ export async function mountToday(root = document) {
     recs = await loadTodayRecords(allGids);
   } catch (e) { console.error('[today] 主分片取句失败', e); }
 
-  const themeCards = td.themeGids.map(g => recs.get(g)).filter(Boolean);
-  showEv.forEach(e => { e.cards = e.gids.map(g => recs.get(g)).filter(Boolean); });
+  const themeCards = td.themeGids.map(g => recs.get(g)).filter(r => r && r.rec !== false);
+  showEv.forEach(e => { e.cards = e.gids.map(g => recs.get(g)).filter(r => r && r.rec !== false); });
 
   if (!recs.size) {
     if (listEl) listEl.innerHTML = '<p class="empty">配句数据加载失败，稍后刷新再看看。</p>';

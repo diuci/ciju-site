@@ -29,7 +29,7 @@ export const SHARD_SIZE = 1900;
 // 分片记录短码字段（长字段名禁入数据文件，见架构 2.2）
 // i=hashId, t=正文, a=作者, w=作品, d=年代国别, s=场景ids, m=心情ids,
 // pl=地点ids, l=字数, n=怎么用, o=外文原句, x=白话, gw=题咏地ids, gd=描写地ids, c=来源class
-export const REC_FIELDS = ['i', 't', 'a', 'w', 'd', 's', 'm', 'pl', 'l', 'n', 'o', 'x', 'gw', 'gd', 'c'];
+export const REC_FIELDS = ['i', 't', 'a', 'w', 'd', 's', 'm', 'pl', 'l', 'n', 'o', 'x', 'gw', 'gd', 'c', 'rec'];
 
 function normArr(v) { return Array.isArray(v) && v.length ? v : []; }
 
@@ -50,7 +50,8 @@ export function pieceToRecord(p) {
     x: p.x || '',
     gw: normArr(p.gw),
     gd: normArr(p.gd),
-    c: p.origin || 'modern'
+    c: p.origin || 'modern',
+    rec: p.rec !== false
   };
 }
 

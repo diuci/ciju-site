@@ -54,6 +54,7 @@ export function homePage(D) {
   const staples = ['jiaban', 'xiangnian', 'yigeren', 'shengri'];
   const hero = `<section class="hero">
   <div class="wrap">
+    <span class="hero-kicker">读一读 · 找一找 · 用一用</span>
     <h1>此刻，说句好的</h1>
     <p class="hero-sub">那些说不出口的时刻，这里有现成的一句。</p>
     <div class="hero-search-wrap" data-nearme>
@@ -68,6 +69,7 @@ export function homePage(D) {
       ${staples.map(id => D.sceneMap[id] ? `<a href="${R}scenes/?id=${id}">${esc(D.sceneMap[id].name)}</a>` : '').join('')}
       <button class="hot-random" type="button" data-random>随便来一句</button>
     </div>
+    <span class="hero-doodle" aria-hidden="true"></span>
   </div>
 </section>`;
 

@@ -13,9 +13,10 @@ test('loadAll 数据完整性：总数与零告警', async () => {
   assert.equal(D.warnings.length, 0, '不应有警告');
 });
 
-test('维度规模：272 场景 / 123 心情 / 178 地点', async () => {
+test('维度规模：场景、心情、地点与词句引用一致', async () => {
   assert.equal(D.scenes.length, 272);
-  assert.equal(D.moods.length, 123);
+  assert.ok(D.moods.length >= 120);
+  assert.equal(D.moods.length, new Set(D.pieces.flatMap(p => p.m)).size);
   assert.equal(D.places.length, 178);
 });
 
@@ -29,14 +30,34 @@ test('正文无近似重复（去标点唯一）', async () => {
   assert.equal(new Set(keys).size, keys.length, '正文去标点后应互不重复');
 });
 
+test('同作者同作品不再保留节选与扩写重复', async () => {
+  const groups = new Map();
+  for (const p of D.pieces) {
+    if (!p.w) continue;
+    const key = p.a + '\n' + p.w;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  }
+  for (const list of groups.values()) {
+    for (const p of list) {
+      const longer = list.find(other => other !== p && norm(other.t).includes(norm(p.t)) && norm(other.t).length > norm(p.t).length);
+      assert.equal(longer, undefined, `仍存在节选重复：${p.t} / ${longer?.t || ''}`);
+    }
+  }
+});
+
+test('低信息量词句保留检索但不进入推荐', async () => {
+  assert.equal(D.pieces.filter(p => p.rec === false).length, 2);
+});
+
 test('分类：古典仍是最大类别，且 world 类无中国朝代混入', async () => {
   const c = D.pieces.filter(p => p.origin === 'classic').length;
   const wo = D.pieces.filter(p => p.origin === 'world').length;
   const mo = D.pieces.filter(p => p.origin === 'modern').length;
   assert.equal(c + wo + mo, D.pieces.length);
-  // 去重后古典约 48%（4893）：不再是多数（用户已确认质量优先），但仍是第一大类别
+  // 去重后古典仍是最大类别，但不再用固定条数锁死内容精炼。
   assert.ok(c > mo && c > wo, '古典应仍是第一大类别（>现代 且 >世界）');
-  assert.ok(c > 4800, '古典应 >4800（去重后约 4893，仍远大于现代/世界，且防误删）');
+  assert.ok(c > 4800, '古典应 >4800，防止误删');
   const CN = ['先秦','春秋','战国','秦','汉','东晋','魏','金','南北朝','北魏','南朝'];
   const bad = D.pieces.filter(p => p.origin === 'world' && !p.o && CN.includes((p.d || '').trim()));
   assert.equal(bad.length, 0, 'world 类不应混入中国朝代写法');

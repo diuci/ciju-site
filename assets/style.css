@@ -6,16 +6,16 @@
   --ink-2:var(--ink-soft); --ink-3:var(--ink-faint); --ink-4:var(--ink-faint);
   --zhu:var(--cinnabar); --zhu-2:var(--cinnabar-deep); --zhu-bg:var(--wash-2);
   --line-2:var(--line);
-  --r:var(--radius); --r-s:8px; --sans:var(--round);
+  --r:var(--radius); --r-s:var(--radius-sm); --sans:var(--round);
   --shadow-sm:0 1px 2px rgba(43,36,25,.06),0 2px 6px -2px rgba(43,36,25,.08);
   --focus:0 0 0 3px rgba(200,68,46,.30);
   --accent:var(--zhu); --sub:var(--ink-3); --chip:var(--paper-2);
 }
 .ciju-subnav{position:sticky;top:var(--dc-nav-h);z-index:35;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.ciju-subnav>div{max-width:1040px;margin:auto;padding:0 20px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.ciju-subnav>div{width:min(calc(100% - var(--dc-gutter) * 2),var(--dc-container));margin:auto;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
 .ciju-subnav a{flex:none;padding:7px 11px;font-size:13px;color:var(--ink-soft);border-bottom:2px solid transparent}
 .ciju-subnav a:hover{color:var(--cinnabar);border-bottom-color:var(--cinnabar)}
-@media(max-width:768px){.ciju-subnav>div{padding:0 12px}.ciju-subnav a{padding:6px 9px}}
+@media(max-width:768px){.ciju-subnav>div{padding:0}.ciju-subnav a{padding:6px 9px}}
 #ciju-header,#ciju-footer,#ciju-tabbar{display:contents}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-y:scroll;overflow-x:hidden}
@@ -49,7 +49,7 @@ button{font-family:inherit;cursor:pointer}
 /* 键盘可达性：全站焦点环统一走主题色 */
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--zhu);outline-offset:2px;border-radius:6px}
 h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:.02em;margin:0}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.wrap{width:min(calc(100% - var(--dc-gutter) * 2),var(--dc-container));margin:0 auto}
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:12px;top:12px;background:var(--zhu);color:#fff;padding:8px 14px;border-radius:6px;z-index:99}
 .muted{color:var(--ink-3);font-size:13px}
@@ -221,7 +221,7 @@ a.q-src:hover{color:var(--zhu)}
 .q-scenes a{font-size:11.3px;color:var(--ink-3);background:var(--paper-2);padding:2px 8px;border-radius:999px;transition:.14s}
 .q-scenes a:hover{background:var(--zhu-bg);color:var(--zhu)}
 .q-act{display:flex;gap:7px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line-2)}
-.btn-copy{background:var(--zhu);border:0;color:#fff;border-radius:999px;padding:5px 13px;font-size:12.6px;letter-spacing:.05em;transition:.15s;box-shadow:0 1px 3px rgba(22,17,10,.18)}
+.btn-copy{min-height:var(--dc-tap-h);display:inline-flex;align-items:center;justify-content:center;background:var(--zhu);border:0;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.6px;letter-spacing:.05em;transition:.15s;box-shadow:0 2px 0 var(--zhu-2)}
 .btn-copy:hover{background:var(--zhu-2)}
 .btn-copy.alt{background:none;color:var(--ink-3);border:1px solid var(--line)}
 .btn-copy.alt:hover{border-color:var(--zhu);color:var(--zhu);background:none}
@@ -497,7 +497,7 @@ mark{background:linear-gradient(transparent 58%,rgba(158,58,46,.24) 0);color:inh
   /* q-act 按钮：与桌面一致的一排等宽胶囊（复制/朗读/带出处复制 同宽同高），
      不搞「复制满宽首行」的特异布局，保证各宽度表现一致 */
   .q-act{display:flex;gap:6px}
-  .q-act .btn-copy{flex:1;min-width:0;padding:8px 4px;font-size:12.3px;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:999px;white-space:nowrap}
+  .q-act .btn-copy{flex:1;min-width:0;padding:8px 4px;font-size:12.3px;min-height:var(--dc-tap-h);display:flex;align-items:center;justify-content:center;border-radius:999px;white-space:nowrap}
 }
 /* 极端小屏：场景卡维持 2 列（描述截断 2 行），手机内容密度优先 */
 @media (max-width:400px){
@@ -597,3 +597,91 @@ mark{background:linear-gradient(transparent 58%,rgba(158,58,46,.24) 0);color:inh
 
 /* 作者档案信息行（保留作者浏览功能） */
 .a-info{font-size:12.8px;color:var(--ink-3);letter-spacing:.04em;margin:2px 0 0}
+
+/* 全站统一 1160 网格：超宽屏只增加列数，不再把内容拉离顶栏。 */
+.wrap{max-width:var(--dc-container);padding-inline:0}
+.filters{margin-inline:0;padding-left:0;padding-right:0}
+@media (min-width:1280px){
+  .hero{padding:12px 0 10px}
+  .hero h1{font-size:34px}
+}
+@media (min-width:1600px){
+  .wrap{max-width:var(--dc-container)}
+  .hero h1{font-size:36px}
+}
+@media (min-width:2560px){
+  .wrap{max-width:var(--dc-container)}
+  .hero h1{font-size:38px}
+}
+@media (min-width:3440px){
+  .wrap{max-width:var(--dc-container)}
+  .hero h1{font-size:40px}
+}
+
+/* 儿童阅读层：更大、更清楚、更温柔，但不回到松散的大留白。 */
+body{font-size:16px;line-height:1.7}
+.hero{padding:20px 0 16px;border-bottom:0}
+.hero .wrap{
+  position:relative;overflow:hidden;padding:24px;border:1px solid var(--line);
+  border-radius:28px;background:var(--card-grad);box-shadow:0 5px 0 var(--line),var(--shadow);
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;padding:4px 12px;
+  border-radius:999px;background:var(--wash-1);color:var(--cinnabar);
+  font-family:var(--round);font-size:12.5px;letter-spacing:.08em;
+}
+.hero-kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.hero h1{font-size:clamp(30px,4.4vw,40px);letter-spacing:.04em;line-height:1.25}
+.hero h1::after{width:48px;height:4px;border-radius:999px;margin-top:8px;background:var(--gold)}
+.hero-sub{font-size:15px;line-height:1.7;margin-top:6px}
+.hero-search{max-width:600px;margin-top:14px;padding:4px;border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+.hero-search input{min-height:40px;font-size:16px}
+.hero-search button{min-height:40px;padding-inline:22px;font-size:15px;border-radius:999px}
+.hero-search .hs-geo{min-width:44px;min-height:40px;display:grid;place-items:center;padding:0}
+.hero-hot{margin-top:12px;gap:8px}
+.hero-hot a,.hero-hot .hot-random{min-height:34px;display:inline-flex;align-items:center;padding:5px 14px;font-size:13.5px}
+.hero-doodle{position:absolute;right:34px;top:26px;width:54px;height:54px;border-radius:18px;background:var(--wash-2);transform:rotate(9deg);pointer-events:none}
+.hero-doodle::before{content:"";position:absolute;inset:12px;border:3px solid var(--cinnabar);border-radius:50%}
+.hero-doodle::after{content:"";position:absolute;right:-8px;bottom:2px;width:18px;height:18px;border-radius:50%;background:var(--gold);box-shadow:-44px -30px 0 -4px var(--celadon)}
+.today{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:24px;background:var(--card-grad);box-shadow:var(--shadow)}
+.today .t-head h2{font-size:20px}
+.today .t-date{font-size:14px}
+.today .q{padding:14px}
+.g-title{font-size:20px;gap:10px;margin-bottom:10px;padding-bottom:8px}
+.g-title::before{content:"";width:10px;height:10px;flex:0 0 10px;border-radius:4px;background:var(--cinnabar);transform:rotate(-8deg)}
+.g-title span{font-size:13px}
+.s-grid{gap:12px}
+.s-card{padding:14px;border-radius:18px;border-bottom:3px solid var(--line)}
+.s-card b{font-size:17px}
+.s-card i{font-size:13.5px;line-height:1.65}
+.s-card em{font-size:12px}
+.m-grid{gap:10px}
+.m-card{padding:11px 13px;border-radius:14px}
+.m-card b{font-size:15.5px}
+.m-card i{font-size:12.8px;line-height:1.55}
+.q{padding:14px;border-radius:18px}
+.q-text{font-size:19px;line-height:1.8}
+.q[data-tier="short"] .q-text{font-size:21px}
+.q[data-tier="long"] .q-text{font-size:17px}
+.q-o,.q-x,.q-meta,.q-note{font-size:13.5px;line-height:1.7}
+.q-note{padding:9px 12px}
+.btn-copy{min-height:var(--dc-tap-h);font-size:13.5px;padding:8px 16px;border-radius:999px}
+.page-hero{padding:16px 0 12px}
+.page-hero h1{font-size:clamp(25px,3.8vw,32px)}
+.lead{font-size:15px;line-height:1.75}
+@media (max-width:768px){
+  .hero{padding:12px 0}
+  .hero .wrap{padding:18px 16px;border-radius:22px;box-shadow:0 4px 0 var(--line),var(--shadow)}
+  .hero h1{font-size:30px}
+  .hero-sub{font-size:14px}
+  .hero-search{margin-top:12px}
+  .hero-hot{gap:6px}
+  .hero-hot a,.hero-hot .hot-random{min-height:36px;padding:5px 12px;font-size:13px}
+  .hero-doodle{display:none}
+  .today{padding:12px;border-radius:20px}
+  .g-title{font-size:18px}
+  .s-card{padding:12px}
+  .q{padding:12px}
+  .q-text{font-size:18px}
+  .q[data-tier="short"] .q-text{font-size:20px}
+}

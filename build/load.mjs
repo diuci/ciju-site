@@ -60,7 +60,7 @@ export async function loadAll() {
   const warnings = []
   const groups = (data.groups || []).map(g => ({ id: g.id, name: g.name, tag: g.tag || '' }))
   const scenes = (data.scenes || []).map(s => ({ id: s.id, g: s.group, name: s.name, desc: s.description || '', kw: s.keywords || [] }))
-  const moods = (data.moods || []).map(m => ({ id: m.id, name: m.name, desc: m.description || '' }))
+  const moods = (data.moods || []).map(m => ({ id: m.id, name: m.name, desc: m.description || '', aliases: m.aliases || [] }))
   const places = (data.places || []).map(p => ({ id: p.id, name: p.name, desc: p.description || '' }))
   const sceneMap = Object.fromEntries(scenes.map(s => [s.id, s]))
   const moodMap = Object.fromEntries(moods.map(m => [m.id, m]))
@@ -91,6 +91,7 @@ export async function loadAll() {
         o: p.original || '',
         x: p.translation || '',
         origin: originOf({ o: p.original, d: p.era }),
+        rec: p.recommendationEligible !== false,
         len: charLen(p.text),
         l: charLen(p.text),
         sceneRefs: (p.scenes || []).map(id => sceneMap[id]).filter(Boolean)

@@ -83,7 +83,17 @@ function showDetail(cfg, id) {
   if (!root) return;
   initRecords(R).then(async () => {
     const meta = await loadMeta(); setMeta(meta);
-    const entry = (meta[cfg.nameKey] || {})[id];
+    let entry = (meta[cfg.nameKey] || {})[id];
+    let facetId = id;
+    if (!entry) {
+      for (const [candidateId, candidate] of Object.entries(meta[cfg.nameKey] || {})) {
+        if ((candidate.aliases || []).includes(id)) {
+          entry = candidate
+          facetId = candidateId
+          break
+        }
+      }
+    }
     if (!entry) return notFound(root, `没有找到这个${cfg.title}：${id}`);
     // 阶段 D：作者档案（简介/生卒年/字号）挂到 entry，详情页 hero 展示
     if (cfg.kind === 'author' && !entry.folk) {
@@ -92,12 +102,12 @@ function showDetail(cfg, id) {
       if (info && !entry._info) entry._info = info;
     }
     const f = detailFiltersFromURL();
-    const gids = await cardsForFilter({ [cfg.facet]: id, ...toFilterQuery(f) });
+    const gids = await cardsForFilter({ [cfg.facet]: facetId, ...toFilterQuery(f) });
     const recs = await getCards(gids.slice(0, PAGE));
     hideChrome(root);
     root.innerHTML = detailHTML(cfg, entry, gids, recs, R, meta, f);
     document.title = `${entry.name} - 好词好句`;
-    bindDetailList(root, cfg.facet, id);
+    bindDetailList(root, cfg.facet, facetId);
     LIST = { root, gids, shown: Math.min(PAGE, gids.length), R };
   }).catch(e => console.error('[detail]', e));
 }

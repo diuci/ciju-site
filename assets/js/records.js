@@ -48,10 +48,20 @@ export async function randomCards(n = 1) {
   const man = manifest();
   const total = man && man.total ? man.total : 0;
   if (!total) return [];
-  const set = new Set();
   const k = Math.min(n, total);
-  while (set.size < k) set.add(Math.floor(Math.random() * total));
-  return getCards([...set]);
+  const sampled = new Set();
+  const eligible = [];
+  for (let attempt = 0; attempt < 12 && eligible.length < k; attempt++) {
+    while (sampled.size < Math.min(total, sampled.size + Math.max(k * 3, 8))) {
+      sampled.add(Math.floor(Math.random() * total));
+    }
+    const recs = await getCards([...sampled]);
+    for (const rec of recs) {
+      if (rec && rec.rec !== false && !eligible.some(item => item._gid === rec._gid)) eligible.push(rec);
+      if (eligible.length >= k) break
+    }
+  }
+  return eligible.slice(0, k);
 }
 
 // 单次查询 → gid 数组。gids 是 Int32Array（可转移对象），统一转成普通数组，

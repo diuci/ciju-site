@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import { SITE, NAV } from './site.config.mjs';
 import { loadAll } from './load.mjs';
 
@@ -19,6 +20,20 @@ test('产品配置只保留好词好句栏目与正式域名', () => {
   assert.ok(NAV.some(n => n.label === '随机'));
   assert.ok(NAV.some(n => n.label === '二十四节气'));
   assert.ok(!JSON.stringify(NAV).match(/works|games|原文|游戏|月冕|大作战/));
+});
+
+test('去重产物与心情别名可审计且与站点索引一致', () => {
+  const content = JSON.parse(read(path.join(contentRoot, 'data/ciju.json')));
+  const audit = JSON.parse(read(path.join(contentRoot, 'data/ciju-dedupe.json')));
+  assert.equal(content.counts.pieces, audit.after.pieces);
+  assert.equal(content.counts.moods, audit.after.moods);
+  assert.equal(audit.removedPieces, audit.before.pieces - audit.after.pieces);
+  assert.ok(content.pieces.some(p => (p.variants || []).length > 0));
+  const variantRows = new Set(content.pieces.flatMap(p => (p.variants || []).map(v => v.source.row)));
+  assert.equal(variantRows.size, audit.removedPieces);
+  const meta = JSON.parse(zlib.gunzipSync(fs.readFileSync('www/data/meta.json.gz')).toString('utf8'));
+  assert.deepEqual(meta.moods.wenrou.aliases, ['wennuan']);
+  assert.equal(meta.moods.wennuan, undefined);
 });
 
 test('出处元数据与同作品推荐依赖保留，原文全文不进入装载结果', async () => {
