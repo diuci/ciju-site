@@ -8,7 +8,7 @@ import path from 'node:path';
 const DIR = path.resolve('assets/js');
 const files = fs.readdirSync(DIR).filter(f => f.endsWith('.js'));
 const CORE_DIR = path.resolve('assets/core');
-const CORE_DIST = path.resolve('../diuci-core/dist/runtime');
+const CORE_DIST = path.resolve('vendor/diuci-core/runtime');
 const coreFiles = fs.existsSync(CORE_DIR) ? fs.readdirSync(CORE_DIR).filter(f => f.endsWith('.mjs')) : [];
 
 // 1) 收集每文件的导出（直接 + re-export 描述）。core 运行模块由构建同步，未构建时直读 core dist 校验。
