@@ -16,6 +16,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      CONTENT_ROOT: ${{ github.workspace }}/content
     steps:
       - uses: actions/checkout@v5
       - name: 检出文本内容仓
@@ -32,8 +34,6 @@ jobs:
       - run: npm run audit
       - run: npm test
       - run: npm run build
-        env:
-          CONTENT_ROOT: ${{ github.workspace }}/content
       - run: npm run fronttest
       - run: npm run wtest
       - run: npm run uitest
