@@ -9,6 +9,7 @@ const CORE = path.join(ROOT, 'vendor', 'diuci-core');
 const FILES = [
   'styles/tokens.css',
   'styles/chrome.css',
+  'styles/ui.css',
   'runtime/navigation.mjs',
   'runtime/theme.mjs',
 ];

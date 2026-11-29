@@ -56,6 +56,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:t
 <meta name="apple-mobile-web-app-title" content="${esc(SITE.shortName)}">
 <script>${THEME_BOOTSTRAP}</script>
 <link rel="stylesheet" href="${R}assets/style.css">
+<link rel="stylesheet" href="${R}assets/core/ui.css">
 ${(v2 || /data-(random|today|nearme|related|gid)\b/.test(String(hero) + String(content)))
       ? `<link rel="preload" href="${R}data/manifest.json" as="fetch" crossorigin>\n` : ''}${(depth === 0 && /data-today\b/.test(String(content)))
       ? `<link rel="preload" href="${R}data/today.json.gz" as="fetch" crossorigin>\n<link rel="preload" href="${R}data/meta.json.gz" as="fetch" crossorigin>\n` : ''}${modules.map(m => `<link rel="modulepreload" href="${R}assets/${m.startsWith('core/') ? m : 'js/' + m}">`).join('\n')}
