@@ -69,10 +69,11 @@ try {
   const tabHrefs = await page.locator('.dc-tab').evaluateAll(els => els.map(e => e.href));
   ok(!tabHrefs.some(href => href.includes('ciju.diuci.com/games')), '词句站底栏不包含已下线游戏路由');
 
-  await page.goto(BASE + '/search/?q=' + encodeURIComponent('舉頭望明月'), { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForFunction(() => document.body.innerText.includes('床前明月光'), null, { timeout: 45000 });
-  ok(true, '繁体查询经简体归一命中索引');
-  ok(await page.locator('.q-work').count() === 0, '搜索结果没有查看原文链接');
+  ok((await page.locator('.hero-search').getAttribute('action')) === 'https://diuci.com/search/', '首页搜索统一提交主站');
+  ok(await page.locator('.ciju-subnav a[href="search/"]').count() === 0, '站内导航不再保留独立搜索');
+  const retiredSearch = await page.request.get(BASE + '/search/?q=' + encodeURIComponent('舉頭望明月'));
+  const retiredBody = await retiredSearch.text();
+  ok(retiredBody.includes('https://diuci.com/search/') && !retiredBody.includes('data-search-form'), '旧搜索页跳转主站且不再渲染独立搜索');
   for (const p of ['/works/?w=test', '/games/?g=daily']) {
     const r = await page.request.get(BASE + p);
     ok(r.status() === 410, `${p} 浏览器请求返回 410`);

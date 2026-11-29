@@ -21,14 +21,14 @@ function aboutView() {
 <li><b>中外都收。</b>古诗词、词曲、诸子文言、近现代作家、外国诗人与哲人、经典电影台词，外文都附原文。</li>
 </ul>
 
-<h2>目前收了多少</h2>
-<p>词句按处境分门别类持续收录中；收录内容以进入公有领域的古典作品为主。近现代及外文作品仅摘引短句并标注作者与出处，属合理引用范围；如相关权利人认为不妥，可联系删除。</p>
+<h2>收录与权利状态</h2>
+<p>古典、近现代和外国词句分别记录作者、作品与出处；未逐条核验许可的内容保留待核验状态，不自动推定公有领域。</p>
 
 <h2>关于准确性</h2>
 <p>中文互联网上流传的"名人名言"里有相当一部分是伪造的，尤其挂在鲁迅、张爱玲、泰戈尔、村上春树、尼采名下的。本站收录时的原则是：<b>拿不准出处的宁可不收</b>。无署名的句子不挂在名人名下，而是按来源归类——出自典籍的标典籍，口耳相传的标谚语，节气节日的标节令，当代流传又确实查不到出处的，老实标为"出处待考"。若你发现错漏，非常欢迎指出。</p>
 
-<h2>版权</h2>
-<p>收录内容以进入公有领域的古典作品为主。近现代及外文作品仅摘引短句并标注作者与出处，属合理引用范围；如相关权利人认为不妥，可联系删除。</p>
+<h2>版权、隐私与纠错</h2>
+<p>全站许可、来源、隐私与侵权处理统一见 <a href="https://diuci.com/legal/">主站法律中心</a>。</p>
 </div></section>`;
 }
 function jqIndexView(D) {
@@ -58,9 +58,9 @@ export function homePage(D) {
     <h1>此刻，说句好的</h1>
     <p class="hero-sub">那些说不出口的时刻，这里有现成的一句。</p>
     <div class="hero-search-wrap" data-nearme>
-      <form class="hero-search" action="${R}search/" method="get">
-        <input type="search" name="q" placeholder="你现在是什么处境？" aria-label="搜索词句">
-        <button type="submit">找一句</button>
+      <form class="hero-search" action="https://diuci.com/search/" method="get">
+        <input type="search" name="q" placeholder="全站搜：古诗文、词句、字谜…" aria-label="全站搜索">
+        <button type="submit">全站搜</button>
         <button type="button" class="hs-geo" data-geo-btn title="按你所在的地方找诗句" aria-label="按地点找诗句">📍</button>
       </form>
       <div class="nm-out" data-geo-out></div>
@@ -115,7 +115,7 @@ ${D.scenesByGroup.map(g => `<section class="g-block">
     url: SITE.origin + SITE.base,
     potentialAction: {
       '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: SITE.origin + SITE.base + 'search/?q={search_term_string}' },
+      target: { '@type': 'EntryPoint', urlTemplate: 'https://diuci.com/search/?q={search_term_string}' },
       'query-input': 'required name=search_term_string'
     }
   };

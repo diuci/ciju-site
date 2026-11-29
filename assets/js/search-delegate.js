@@ -1,6 +1,4 @@
-// 非 v2 页面的搜索框：旧的全量前端搜索已废弃，统一跳转到新搜索页 /search/。
-// 这样非搜索页不再依赖 pieces.msgpack，旧搜索逻辑可整体移除。
-import { baseHref } from './util.js';
+// 所有文本搜索统一交给主站全站搜索。
 
 // v2 判定直接读 <html data-runtime="v2">。旧版这个全局量是 app.js 设的，app.js 已删，
 // 不能再依赖 window.__CIJU_V2 存在。
@@ -13,7 +11,7 @@ export function mountSearchDelegate(root = document) {
 
   const go = (input) => {
     const v = (input.value || '').trim();
-    const url = baseHref() + 'search/' + (v ? '?q=' + encodeURIComponent(v) : '');
+    const url = 'https://diuci.com/search/' + (v ? '?q=' + encodeURIComponent(v) : '');
     location.href = url;
   };
 

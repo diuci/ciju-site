@@ -26,11 +26,9 @@ export function layout({ depth = 0, title, desc, canonical, bodyClass = '', json
   const modules = [...new Set(v2 ? [...V2_MODULES, ...SITE_MODULES, ...CORE_MODULES] : [...SITE_MODULES, ...CORE_MODULES])];
   const shell = SHELL_HTML || {
     header: renderHeader({ currentSite: 'ciju' }),
-    footer: renderFooter({ currentSite: 'ciju', leftHtml: '' }),
+    footer: renderFooter(),
     tabbar: renderTabBar({ currentSite: 'ciju' })
   };
-  const footerLeft = `© ${SITE.year} ${esc(SITE.name)} · <a href="${SITE.origin}/">${esc(SITE.origin.replace('https://', ''))}</a><br>${esc(SITE.desc)}`;
-  const shellData = JSON.stringify({ leftHtml: footerLeft }).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
 <html lang="zh-CN"${v2 ? ' data-runtime="v2"' : ''}>
 <head>
@@ -68,9 +66,8 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 ${hero}
 <main id="main" class="dc-page-in"><div id="hub-index">${content}</div>${views}<div id="detail-root" hidden></div></main>
 <div class="wrap">${catNav(R)}</div>
-<div id="ciju-footer">${localCore(shell.footer, R)}</div>
+<div id="ciju-footer">${shell.footer}</div>
 <div id="ciju-tabbar">${localCore(shell.tabbar, R)}</div>
-<script type="application/json" id="ciju-shell-data">${shellData}</script>
 <script type="module" src="${R}assets/vue/main.js"></script>
 <script type="module" src="${R}assets/js/site.js"></script>
 ${v2 ? `<script type="module" src="${R}assets/js/bootstrap.js"></script>\n` : ''}</body>

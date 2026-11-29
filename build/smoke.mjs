@@ -45,7 +45,7 @@ console.log(`\n【阶段H 端到端冒烟】${BASE}`);
 /* ── 1. 路由可达（7.1 分类页收录主体） ── */
 console.log('\n▍1 路由可达');
 const routes = [
-  ['/', '首页'], ['/search/', '搜索壳'],
+  ['/', '首页'], ['/search/', '搜索跳转'],
   ['/scenes/', '场景索引'], ['/moods/', '心情索引'], ['/places/', '地点索引'], ['/authors/', '作者索引'],
   ['/?view=about', '关于(查询串)'], ['/?view=jq', '节气索引(查询串)'],
   [`/scenes/?id=${sceneId}`, '场景详情(查询串)'],
@@ -125,7 +125,7 @@ ok(ati.status === 200 && ati.type === 'image/png', `apple-touch-icon.png 可取�
 console.log('\n▍6 SEO 物料（4.1 / 4.3）');
 const sm = await get('/sitemap.xml');
 const locs = [...sm.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-ok(sm.status === 200 && locs.length === 6, `sitemap.xml 可取，${locs.length} 条（首页 + 4 枢纽 + 搜索）`);
+ok(sm.status === 200 && locs.length === 5, `sitemap.xml 可取，${locs.length} 条（首页 + 4 枢纽）`);
 // 全部 sitemap 条目实测可访问，确认无死链
 let dead = [];
 for (const u of locs) {

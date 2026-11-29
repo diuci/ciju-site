@@ -19,6 +19,5 @@ export const NAV = [
   { href: 'moods/', label: '心情' },
   { href: 'places/', label: '地点' },
   { href: 'authors/', label: '作者' },
-  { href: '?view=jq', label: '二十四节气' },
-  { href: 'search/', label: '搜索' }
+  { href: '?view=jq', label: '二十四节气' }
 ];
