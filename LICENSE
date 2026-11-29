@@ -22,10 +22,11 @@ SOFTWARE.
 
 ---
 
-本仓是 diuci.com 首页（单文件静态页）的代码，MIT。
+本仓是好词好句站点的代码，MIT。
 
-页面上出现的古诗文内容不在 MIT 范围内：原文属公有领域（判定规则：作者卒年 ≤ 当前年 − 50，
-逐篇证据见 diuci/k12-chinese-poetry 的 authorDied 字段）；注释、译文、赏析与选篇编排
-按 CC BY 4.0 授权，署名「来源：k12-chinese-poetry / 丢词大作战」。
+站点词句内容不在 MIT 范围内：
+- 古典、近现代与外国引文逐条记录作者、作品和出处；
+- 未逐条核验许可的数据保持 license:null / rights:unverified，不自动推定公有领域；
+- 站点原创界面、检索编排和说明文字按本仓代码许可执行。
 
-完整版权与免责说明见 <https://k12.diuci.com/legal/>。侵权通知：hi@diuci.com。
+完整说明见 <https://diuci.com/legal/>。侵权通知：hi@diuci.com。

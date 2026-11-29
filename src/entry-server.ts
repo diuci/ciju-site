@@ -6,8 +6,8 @@ export async function renderHeader() {
   return renderToString(createSSRApp(SiteHeader, { currentSite: 'ciju' }))
 }
 
-export async function renderFooter(leftHtml: string) {
-  return renderToString(createSSRApp(SiteFooter, { currentSite: 'ciju', leftHtml }))
+export async function renderFooter() {
+  return renderToString(createSSRApp(SiteFooter))
 }
 
 export async function renderTabBar() {

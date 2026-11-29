@@ -142,55 +142,13 @@ export function authorsIndexPage(D) {
   return layout({ depth: 1, title: '全部作者', desc, canonical: 'authors/', hero, content });
 }
 
-export function searchPage(D) {
-  const desc = '在站内搜索词句：可以搜句子本身、作者、出处，也可以直接搜你此刻的处境，比如"落榜""想家"；支持精确、组合、拼音模糊三种搜法。';
-  const hero = `<section class="page-hero">
-  <div class="wrap">
-    <nav class="crumb"><a href="${R1}">首页</a> › <span>搜索</span></nav>
-    <h1>搜一句</h1>
-    <p class="lead">输入一个词，找找有没有那句刚好适合你的话。也可以直接搜作者或出处。</p>
-  </div>
-</section>`;
-  // 三种搜法 + 分面筛选的按钮全部走同一套 data-f / data-v 钩子，
-  // 状态只存在 URL 的 query 里（可分享、可后退），由 assets/js/router.js 单点读写。
-  const chip = (f, v, label, on = false) =>
-    `<button type="button" class="chip${on ? ' on' : ''}" data-f="${f}" data-v="${v}" aria-pressed="${on}">${esc(label)}</button>`;
-  const content = `<div class="wrap">
-  <form class="big-search" data-search-form autocomplete="off">
-    <div class="bs-field">
-      <input type="search" id="q" name="q" placeholder="比如：杜甫 / 想家 / 一个人吃饭" autocomplete="off" enterkeyhint="search" autofocus>
-      <button class="bs-clear" type="button" data-clear hidden aria-label="清空">×</button>
-    </div>
-    <ul class="sg" data-suggest hidden></ul>
-  </form>
-  <div class="s-hist" data-history hidden>
-    <span class="s-hist-label">历史搜索</span>
-    <div class="s-hist-list" data-history-list></div>
-    <button type="button" class="s-hist-clear" data-history-clear>清空</button>
-  </div>
-  <div class="s-hint">试试：${['dengding', 'xiangnian', 'jiaban', 'yigeren', 'songbie', 'chonglai'].map(id => `<button type="button" class="chip" data-fill="${esc(D.sceneMap[id].name)}">${esc(D.sceneMap[id].name)}</button>`).join('')}</div>
-  <div class="filters s-filters" data-sfilters>
-    <div class="f-row">
-      <span class="f-label">搜法</span>
-      ${chip('mode', '', '智能', true)}${chip('mode', 'exact', '精确整句')}${chip('mode', 'combo', '组合')}${chip('mode', 'fuzzy', '模糊·拼音')}
-    </div>
-    <div class="f-row">
-      <span class="f-label">长度</span>
-      ${chip('tier', '', '不限', true)}${chip('tier', 'short', '短')}${chip('tier', 'mid', '中等')}${chip('tier', 'long', '偏长')}
-    </div>
-    <div class="f-row">
-      <span class="f-label">来源</span>
-      ${chip('origin', '', '不限', true)}${chip('origin', 'classic', '古典')}${chip('origin', 'modern', '近现代')}${chip('origin', 'world', '外国')}
-    </div>
-    <div class="f-row">
-      <span class="f-label">排序</span>
-      ${chip('sort', '', '短句优先', true)}${chip('sort', 'long', '长句优先')}${chip('sort', 'id', '收录顺序')}
-    </div>
-  </div>
-  <p class="s-status" data-status role="status" aria-live="polite">正在准备搜索…</p>
-  <div id="results" class="q-list"></div>
-  <p class="empty" data-search-empty hidden>没找到。换个说法试试，或者去<a href="${R1}scenes/">全部场景</a>里翻。</p>
-  <noscript><p class="empty">站内搜索需要 JavaScript。也可以直接从<a href="${R1}scenes/">全部场景</a>、<a href="${R1}moods/">按心情</a>、<a href="${R1}authors/">按作者</a>翻。</p></noscript>
+export function searchPage() {
+  const content = `<div class="wrap prose">
+<meta http-equiv="refresh" content="0; url=https://diuci.com/search/">
+<h1>全站搜索已搬家</h1>
+<p>古诗文、词句、字谜和其他站点现在统一在主站搜索。</p>
+<p><a href="https://diuci.com/search/">去主站全站搜索 →</a></p>
+<script>location.replace('https://diuci.com/search/' + location.search)</script>
 </div>`;
-  return layout({ depth: 1, title: '搜索', desc, canonical: 'search/', hero, content, bodyClass: 'page-search', runtime: 'v2' });
+  return layout({ depth: 1, title: '全站搜索', desc: '全站搜索已统一到丢词夺理主站。', canonical: 'search/', content, bodyClass: 'page-search', noindex: true });
 }

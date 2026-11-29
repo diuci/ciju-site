@@ -89,10 +89,9 @@ const D = await loadAll();
 })();
 
 const vueShell = await buildVueShell();
-const footerLeft = `© ${SITE.year} ${SITE.name} · <a href="${SITE.origin}/">${SITE.origin.replace('https://', '')}</a><br>${SITE.desc}`;
 setShellHtml({
   header: await vueShell.renderHeader(),
-  footer: await vueShell.renderFooter(footerLeft),
+  footer: await vueShell.renderFooter(),
   tabbar: await vueShell.renderTabBar()
 });
 
@@ -144,8 +143,8 @@ writePage('places', placesIndexPage(D)); n++;
 writePage('authors', authorsIndexPage(D)); n++;
 writePage('search', searchPage(D)); n++;
 // 404 / 下线说明统一使用 diju-core 外壳，并纳入 SW 版本哈希。
-write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这句，还没收</h1><p class="hero-sub">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><div class="hero-hot"><a href="./">回到首页</a><a href="scenes/">全部场景</a><a href="search/">站内搜索</a></div></div></section>` }));
-write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">好词好句站现在只保留词句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="search/">搜索好词好句</a><a href="scenes/">按场景找</a></div></div></section>` }));
+write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这句，还没收</h1><p class="hero-sub">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><div class="hero-hot"><a href="./">回到首页</a><a href="scenes/">全部场景</a><a href="https://diuci.com/search/">全站搜索</a></div></div></section>` }));
+write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">好词好句站现在只保留词句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
 
 
 // 静态资源 + ../diuci-core 统一外壳（构建时同步，源文件不复制进仓库 assets）。
@@ -313,10 +312,10 @@ self.addEventListener('fetch',e=>{
 });`);
 const base = SITE.origin.replace(/\/$/, '') + SITE.base;
 // sitemap 只含当前产品页面；已下线的 works/games 不收录。
-const urls = ['', 'scenes/', 'moods/', 'places/', 'authors/', 'search/'];
+const urls = ['', 'scenes/', 'moods/', 'places/', 'authors/'];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `<url><loc>${base}${u}</loc><changefreq>weekly</changefreq><priority>${u === '' ? '1.0' : (u === 'search/' ? '0.7' : '0.9')}</priority></url>`).join('\n')}
+${urls.map(u => `<url><loc>${base}${u}</loc><changefreq>weekly</changefreq><priority>${u === '' ? '1.0' : '0.9'}</priority></url>`).join('\n')}
 </urlset>`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /works/\nDisallow: /games/\n\nSitemap: ${base}sitemap.xml\n`);
 
@@ -352,7 +351,7 @@ ${D.groups.map(g => `- ${g.name}（${g.tag}）：${D.scenesByGroup.find(x => x.i
 - 随机一句：${base}#random
 - 关于本站：${base}?view=about
 - 二十四节气：${base}?view=jq
-- 站内搜索：${base}search/
+- 全站搜索：https://diuci.com/search/
 - 结构化数据（明文 msgpack·gzip 压缩·运行时加载）：${base}data/
 `);
 

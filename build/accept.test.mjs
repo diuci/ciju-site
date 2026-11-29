@@ -97,15 +97,15 @@ console.log('\n▍B 收录与 SEO（4.1–4.3 / 7.1）');
 
 const sitemap = read(path.join(OUT, 'sitemap.xml'));
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors|search)\/$/;
+const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors)\/$/;
 const HOME = /^https:\/\/ciju\.diuci\.com\/$/;
 const violate = locs.filter(u => !CAT.test(u) && !HOME.test(u));
 ok(violate.length === 0, `sitemap ${locs.length} 条全为当前产品页面（越界 ${violate.length}：${violate.slice(0, 3).join(' ')}）`);
-ok(locs.length === 6, `sitemap 仅 ${locs.length} 条（首页 + 4 分类枢纽 + 搜索）`);
+ok(locs.length === 5, `sitemap 仅 ${locs.length} 条（首页 + 4 分类枢纽）`);
 ok(!locs.some(u => /\/(works|games|about|jq|s|m|p|a|g)\//.test(u)),
   'sitemap 不含已下线栏目、关于/节气/详情目录');
 
-// 阶段 I：深目录详情页已全部移除，仅留 4 枢纽 + 首页 + 搜索 + 404
+// 阶段 I：深目录详情页已全部移除，仅留 4 枢纽 + 首页 + 搜索跳转 + 404
 const goneDirs = ['s', 'm', 'p', 'a', 'g', 'jq', 'about', 'works', 'games'];
 const stillThere = goneDirs.filter(d => exists(path.join(OUT, d)));
 ok(stillThere.length === 0, `废弃目录已删除（${stillThere.join(',') || 's/m/p/a/g/jq/about 均不存在'}）——目录骤减为个位数`);
