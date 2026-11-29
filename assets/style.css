@@ -247,7 +247,8 @@ a.q-src:hover{color:var(--zhu)}
 .s-hist-clear{margin-left:auto;background:none;border:0;color:var(--ink-3);cursor:pointer;font-size:12.3px;padding:3px 5px;text-decoration:underline}
 .s-hist-clear:hover{color:var(--zhu)}
 
-.prose{max-width:860px;padding:24px 20px 44px;font-size:15.2px;line-height:1.9;color:var(--ink-2)}
+.prose{max-width:var(--dc-container);padding:24px 0 32px;font-size:var(--dc-fs-body);line-height:var(--dc-lh-body);color:var(--ink-soft)}
+.prose p{max-width:76ch}
 .prose h2{font-size:18.5px;color:var(--ink);margin:24px 0 10px;letter-spacing:.05em}
 .prose p{margin:0 0 12px}
 .prose b{color:var(--ink)}

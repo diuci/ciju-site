@@ -1,10 +1,28 @@
 // 词句站核心逻辑单元测试（node --test build/*.test.mjs）
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { loadAll } from './load.mjs';
+import { syncCore } from './sync-core.mjs';
 
 // 共享一次数据加载（13 个用例共用，原每例各 loadAll 一次，约省 6–10s）
 const D = await loadAll();
+
+test('构建产物包含锁定核心的统一 UI 层', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ciju-core-'));
+  try {
+    const files = syncCore(out);
+    assert.ok(files.includes('assets/core/ui.css'));
+    assert.equal(
+      fs.readFileSync(path.join(out, 'assets/core/ui.css'), 'utf8'),
+      fs.readFileSync(path.resolve('vendor/diuci-core/styles/ui.css'), 'utf8')
+    );
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
 
 const norm = s => (s || '').replace(/[\s，。、？！；：""''‘’“”（）()《》·—…\-.,!?;:]/g, '');
 
