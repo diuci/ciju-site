@@ -86,7 +86,7 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.match(home, /data-random/);
   assert.doesNotMatch(home, /data-lang-toggle|查看原文|\/games\/|\/works\//);
   const tabCount = [...home.matchAll(/class="([^"]*)"/g)].filter(match => match[1].split(/\s+/).includes('dc-tab')).length;
-  assert.equal(tabCount, 7);
+  assert.equal(tabCount, 8);
   assert.match(home, /<span class="tx">词句<\/span>/);
   assert.equal((home.match(/class="dc-nav-links"/g) || []).length, 1);
   for (const label of ['首页', '学古诗', '好词好句', '画甲骨', '连词', '猜谜', '汉兜']) assert.ok(home.includes(`>${label}</a>`));

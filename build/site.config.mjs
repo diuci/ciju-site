@@ -10,7 +10,7 @@ export const SITE = {
   year: new Date().getFullYear()
 };
 
-// 站内二级导航；全站七站导航由 ../diuci-core 统一渲染。
+// 站内二级导航；全站八站导航由 ../diuci-core 统一渲染。
 export const NAV = [
   { href: '', label: '首页' },
   { href: '/#today', label: '今日' },

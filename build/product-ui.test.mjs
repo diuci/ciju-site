@@ -1,4 +1,4 @@
-// 产品浏览器验收：统一七站外壳、简体、今日/随机、繁体查询归一与 retired 410。
+// 产品浏览器验收：统一八站外壳、简体、今日/随机、繁体查询归一与 retired 410。
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,7 +47,7 @@ try {
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector('.dc-brand-t', { timeout: 15000 });
   ok((await page.locator('.dc-brand-t').textContent()).trim() === '好词好句', '顶栏品牌为好词好句');
-  ok(await page.locator('.dc-nav-links a').count() === 7, '桌面顶栏统一七站导航');
+  ok(await page.locator('.dc-nav-links a').count() === 8, '桌面顶栏统一八站导航');
   ok(!(await page.locator('body').innerText()).includes('月冕') && !(await page.locator('body').innerText()).includes('大作战'), '月冕和大作战不进入导航');
   ok(await page.locator('.ciju-subnav').count() === 1, '站内栏目作为二级导航');
   ok(await page.locator('[data-lang-toggle]').count() === 0 && await page.locator('html').getAttribute('lang') === 'zh-CN', '旧繁体偏好不生效，界面统一简体');
@@ -64,9 +64,10 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   ok(await page.locator('.dc-tabbar').isVisible(), '移动端全局底栏显示');
-  ok(await page.locator('.dc-tab').count() === 7, '移动底栏为统一七站');
+  ok(await page.locator('.dc-tab').count() === 8, '移动底栏为统一八站');
   ok((await page.locator('.dc-tab.on .tx').textContent()).trim() === '词句', '本站底栏短名为词句');
-  ok(!(await page.locator('.dc-tabbar').innerText()).includes('游戏'), '底栏无游戏');
+  const tabHrefs = await page.locator('.dc-tab').evaluateAll(els => els.map(e => e.href));
+  ok(!tabHrefs.some(href => href.includes('ciju.diuci.com/games')), '词句站底栏不包含已下线游戏路由');
 
   await page.goto(BASE + '/search/?q=' + encodeURIComponent('舉頭望明月'), { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => document.body.innerText.includes('床前明月光'), null, { timeout: 45000 });
