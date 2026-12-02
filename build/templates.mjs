@@ -3,7 +3,10 @@ import { esc, rel } from './util.mjs';
 import { renderHeader, renderFooter, renderTabBar } from '../vendor/diuci-core/render/static.mjs';
 import { THEME_BOOTSTRAP } from '../vendor/diuci-core/runtime/theme.mjs';
 
-const V2_MODULES = ['bootstrap.js', 'worker-client.js', 'search-ui.js', 'router.js', 'preload.js', 'suggest.js', 'datacache.js', 'hashsearch.js', 'codec.js', 'db.js'];
+// v2 专用模块（壳/路由/搜索 UI/预载/联想）首屏从不执行：bootstrap.js 由页面末尾的
+// <script type="module"> 加载，其余由它按需 import；modulepreload 白占名额。
+// 只保留与站内共用的数据模块（它们已在 SITE_MODULES，去重后不会重复预载）。
+const V2_MODULES = ['worker-client.js', 'datacache.js', 'hashsearch.js', 'codec.js', 'db.js'];
 const SITE_MODULES = ['site.js', 'records.js', 'card.js', 'meta.js', 'util.js', 'clipboard.js', 'tts.js', 'nav.js', 'random.js', 'today.js', 'nearme.js', 'related.js', 'search-delegate.js', 'worker-client.js', 'detail.js', 'perf.js', 'i18n.js', 'datacache.js', 'db.js', 'hashsearch.js', 'codec.js'];
 const CORE_MODULES = [];
 
