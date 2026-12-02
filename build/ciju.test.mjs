@@ -27,8 +27,9 @@ test('构建产物包含锁定核心的统一 UI 层', () => {
 const norm = s => (s || '').replace(/[\s，。、？！；：""''‘’“”（）()《》·—…\-.,!?;:]/g, '');
 
 test('loadAll 数据完整性：总数与零告警', async () => {
-  assert.ok(D.pieces.length >= 10000, `总词句应 ≥ 10000（去重后当前 ${D.pieces.length}）`);
-  assert.equal(D.warnings.length, 0, '不应有警告');
+  assert.ok(D.pieces.length >= 7000, `总词句应 ≥ 7000（质量清理后当前 ${D.pieces.length}）`);
+  assert.equal(D.warnings.length, 2, '质量清理后仅允许空场景与偏少场景两条提醒');
+  assert.ok(D.warnings.every(w => /^(空场景|偏少场景)/.test(w)), '警告应只来自场景覆盖');
 });
 
 test('维度规模：场景、心情、地点与词句引用一致', async () => {
@@ -64,8 +65,8 @@ test('同作者同作品不再保留节选与扩写重复', async () => {
   }
 });
 
-test('低信息量词句保留检索但不进入推荐', async () => {
-  assert.equal(D.pieces.filter(p => p.rec === false).length, 2);
+test('低信息量词句已随质量清理移除，不再需要推荐排除', async () => {
+  assert.equal(D.pieces.filter(p => p.rec === false).length, 0);
 });
 
 test('分类：古典仍是最大类别，且 world 类无中国朝代混入', async () => {

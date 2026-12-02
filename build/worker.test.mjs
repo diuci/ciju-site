@@ -63,6 +63,18 @@ for (const q of ['明月', '长安', '春风', '不知', '归去']) {
   if (got === b.join(',')) console.log('  精确「' + q + '」 ' + r.total + ' 条 exact=' + r.exact);
 }
 {
+  const phrase = '人间值得';
+  const r = await query({ q: phrase, mode: 'precise' });
+  const covers = [...r.gids].slice(0, 8).map(g => {
+    const rec = all[g];
+    return Math.min(1, phrase.length / (rec.l || Array.from(rec.t || '').length || phrase.length));
+  });
+  ok(covers.every((v, i) => i === 0 || covers[i - 1] >= v),
+    '短语命中按贴合度降序：' + covers.map(v => v.toFixed(2)).join(','));
+  console.log('  贴合度排序「' + phrase + '」 ' + r.total + ' 条，前几：'
+    + [...r.gids].slice(0, 3).map(g => all[g].t.slice(0, 24)).join(' / '));
+}
+{
   const r = await query({ q: '春风 江南', mode: 'combo' });
   const b = brute(x => hasText(x, '春风') && hasText(x, '江南'));
   ok([...r.gids].sort((a, c) => a - c).join(',') === b.join(','), '组合 worker=' + r.total + ' brute=' + b.length);
