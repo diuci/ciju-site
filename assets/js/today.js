@@ -86,7 +86,23 @@ export async function mountToday(root = document) {
   const now = new Date();
   const md = mmdd(now);
 
-  const td = (tj && tj.days) ? tj.days[md] : null;
+  // 先区分「加载失败」与「当天无数据」：tj 为 null 说明今日数据包没拿到，给刷新重试；
+  // 只有已拿到 tj 但当天没有记录（闰日 0229 等）才算正常降级，不误报网络错误。
+  if (!tj) {
+    box.innerHTML = '<div class="t-head"><h2>今日</h2></div>'
+      + '<p class="empty">今日数据加载失败，请检查网络后重试。<br>'
+      + '<button type="button" class="t-retry" data-today-retry>刷新重试</button></p>';
+    box.hidden = false;
+    const retryBtn = box.querySelector('[data-today-retry]');
+    if (retryBtn) retryBtn.addEventListener('click', () => {
+      box.innerHTML = '<div class="t-head"><h2>今日</h2></div><p class="empty">正在重新加载…</p>';
+      box.hidden = false;
+      mountToday(root).catch(e => console.error('[today] 重试加载失败', e));
+    });
+    return;
+  }
+
+  const td = tj.days ? tj.days[md] : null;
   if (!td) {
     // 数据缺失（闰日 0229 等无数据天）：正常降级，不误报网络错误
     box.innerHTML = '<div class="t-head"><h2>今日</h2></div>'
@@ -107,7 +123,7 @@ export async function mountToday(root = document) {
     + `<span class="t-tag">${theme.kind || ''}·${_esc(theme.n)}</span></div>`;
   const evHtml = showEv.length
     ? '<div class="t-sub-title">历史上的今天</div><ul class="t-events">'
-      + showEv.map((e, i) => `<li class="t-ev-link" role="button" tabindex="0" data-ev="${i}">`
+      + showEv.map((e, i) => `<li class="t-ev-link" role="button" tabindex="0" aria-pressed="false" data-ev="${i}">`
         + `<b>${e.y}</b><span>${_esc(e.t)}</span>${e.gids.length > 0 ? '<em>可配 ' + e.gids.length + ' 句 ▸</em>' : '<em>查看 ▸</em>'}</li>`).join('')
       + '</ul>'
     : '';
@@ -161,25 +177,36 @@ export async function mountToday(root = document) {
   };
   const setMode = idx => {
     mode = idx; cur = 0;
-    evEls.forEach((el, i) => el.classList.toggle('on', i === idx));
+    evEls.forEach((el, i) => {
+      el.classList.toggle('on', i === idx);
+      el.setAttribute('aria-pressed', String(i === idx));
+    });
     if (idx < 0) { if (labelEl) labelEl.textContent = '此日此句'; if (backBtn) backBtn.hidden = true; if (descEl) { descEl.hidden = true; descEl.textContent = ''; } }
     else { const e = showEv[idx]; if (labelEl) labelEl.textContent = `为「${e.y}年·${e.t}」配的句子`; if (backBtn) backBtn.hidden = false; if (descEl) { if (e.d) { descEl.textContent = '　·　' + e.d; descEl.hidden = false; } else { descEl.hidden = true; descEl.textContent = ''; } } }
     paint();
   };
+  // 事件行同时支持鼠标点击与键盘 Enter/Space（role=button 元素原生不响应键盘）。
+  const activateEv = li => {
+    const idx = Number(li.getAttribute('data-ev'));
+    if (showEv[idx] == null) return;
+    setMode(mode === idx ? -1 : idx);
+    if (mode >= 0 && labelEl) labelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
   box.addEventListener('click', e => {
     const li = e.target.closest('[data-ev]');
-    if (li) {
-      const idx = Number(li.getAttribute('data-ev'));
-      if (showEv[idx] == null) return;
-      setMode(mode === idx ? -1 : idx);
-      if (mode >= 0 && labelEl) labelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      return;
-    }
+    if (li) { activateEv(li); return; }
     if (e.target.closest('[data-today-back]')) { setMode(-1); return; }
     if (e.target.closest('[data-today-next]')) {
       const pages = Math.max(1, Math.ceil(activeList().length / PAGE));
       cur = (cur + 1) % pages; paint();
     }
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    const li = e.target.closest('[data-ev]');
+    if (!li) return;
+    e.preventDefault();   // Space 默认滚动页面，这里改为触发按钮
+    activateEv(li);
   });
   setMode(-1);
 }

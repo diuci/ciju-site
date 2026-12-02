@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-11-29T09:51:45.178Z",
+  "generatedAt": "2026-12-02T10:37:11.292Z",
   "totals": {
-    "pieces": 11340,
+    "pieces": 7910,
     "scenes": 272,
-    "moods": 122,
+    "moods": 120,
     "places": 178,
-    "authors": 1114,
+    "authors": 1112,
     "yiming": 0
   },
   "composition": {
-    "classic": 6028,
-    "modern": 4105,
-    "world": 1207,
-    "classicPct": 53.2
+    "classic": 5968,
+    "modern": 746,
+    "world": 1196,
+    "classicPct": 75.4
   },
   "quality": {
-    "noBaihua": 64,
+    "noBaihua": 62,
     "noNote": 0,
     "noScene": 0,
-    "noWork": 3582,
-    "worldNoOriginal": 215,
-    "thinScenes20": 17,
-    "warnings": 0
+    "noWork": 316,
+    "worldNoOriginal": 207,
+    "thinScenes20": 117,
+    "warnings": 2
   },
-  "fingerprint": "c0e24c5a44889366"
+  "fingerprint": "75e708f3d720d2ba"
 }
