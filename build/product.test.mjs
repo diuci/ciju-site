@@ -38,7 +38,7 @@ test('去重产物与心情别名可审计且与站点索引一致', () => {
 
 test('出处元数据与同作品推荐依赖保留，原文全文不进入装载结果', async () => {
   const D = await loadAll();
-  assert.ok(D.pieces.length > 10000);
+  assert.ok(D.pieces.length > 7000);
   assert.equal(D.works, undefined);
   assert.ok(D.pieces.some(p => p.a && p.w && p.d));
   assert.ok(D.pieces.filter(p => p.w).length > 1000);

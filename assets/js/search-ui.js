@@ -187,6 +187,9 @@ function setStatus(m, st) {
   bits.push(`共 ${m.total} 句`);
   if (m.pending > 0) bits.push(`其中 ${m.pending} 条待校验（正在补数据）`);
   if (st && st.mode === 'fuzzy') bits.push('模糊/拼音');
+  else if (st && !st.sort && m.total > 1 && Array.from((st.q || '').trim()).length >= 4) {
+    bits.push('同一短语可能出现在多句中，已按贴合度排序');
+  }
   elStatus.textContent = bits.join(' · ');
 }
 

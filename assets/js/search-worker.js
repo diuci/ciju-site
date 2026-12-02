@@ -308,13 +308,27 @@ function runQuery(o, isRefresh) {
   }
   ids = tierFilter(ids, o.f && o.f.tier);
 
-  // 排序：模糊模式已按相关度排好；其余按「字数升序 → gid」，长句更难用故靠后
+  // 排序：模糊模式已按相关度排好；短语查询按「查询词占正文比例」降序（贴合度优先），
+  // 同贴合度再按字数升序。这样同一短语命中多句时，最贴合的短句先出现，长段节选靠后。
+  // 用户显式选了 long/id 时保持原行为。
   if (!res.ranked) {
     var lens = IDX.lens;
     var arr = Array.prototype.slice.call(ids);
     if (o.sort === 'long') arr.sort(function (a, b) { return lens[b] - lens[a] || a - b; });
     else if (o.sort === 'id') arr.sort(function (a, b) { return a - b; });
-    else arr.sort(function (a, b) { return lens[a] - lens[b] || a - b; });
+    else if (q) {
+      var qlen = Array.from(String(q).replace(/[\s,，、]+/g, '')).length;
+      var cover = function (gid) {
+        var L = lens[gid] || 0;
+        return qlen && L ? Math.min(1, qlen / L) : 0;
+      };
+      arr.sort(function (a, b) {
+        var ca = cover(a), cb = cover(b);
+        if (ca !== cb) return cb - ca;
+        if (lens[a] !== lens[b]) return lens[a] - lens[b];
+        return a - b;
+      });
+    } else arr.sort(function (a, b) { return lens[a] - lens[b] || a - b; });
     ids = Int32Array.from(arr);
   }
 
