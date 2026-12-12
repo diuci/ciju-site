@@ -9,7 +9,7 @@ import { loadAll } from './load.mjs';
 
 const read = p => fs.readFileSync(p, 'utf8');
 const exists = p => fs.existsSync(p);
-const contentRoot = process.env.CONTENT_ROOT || '../k12-chinese-poetry';
+const contentRoot = process.env.CONTENT_ROOT || '../chinese-language-k12';
 
 test('产品配置只保留好词好句栏目与正式域名', () => {
   assert.equal(SITE.name, '好词好句');
