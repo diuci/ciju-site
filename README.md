@@ -26,8 +26,8 @@ npm run serve       # http://localhost:4321
 ## 架构
 
 ```text
-../k12-chinese-poetry/data/ciju.json              → build/load.mjs ┐
-../k12-chinese-poetry/data/ciju-supplement.json   → build/content.mjs ├→ build/build.mjs → www/
+../chinese-language-k12/data/ciju.json              → build/load.mjs ┐
+../chinese-language-k12/data/ciju-supplement.json   → build/content.mjs ├→ build/build.mjs → www/
 vendor/diuci-core                                → Vue SSR 外壳 + www/assets/core/
 ```
 
@@ -37,9 +37,9 @@ vendor/diuci-core                                → Vue SSR 外壳 + www/assets
 
 ## 数据纪律
 
-- 唯一发布真源是 `k12-chinese-poetry/ciju/**/*.md`；词句与历史、节气、地名词典分别派生为 `data/ciju.json` 与 `data/ciju-supplement.json`。
+- 唯一发布真源是 `chinese-language-k12/ciju/**/*.md`；词句与历史、节气、地名词典分别派生为 `data/ciju.json` 与 `data/ciju-supplement.json`。
 - 可用 `CONTENT_ROOT` 指定文本内容仓路径；CI 默认检出到 `content/`。
-- 原始 Excel 归档在 `k12-chinese-poetry/ciju/archive/`，站点仓不解析 Excel。
+- 原始 Excel 归档在 `chinese-language-k12/ciju/archive/`，站点仓不解析 Excel。
 - 繁体查询仍通过本地 `t2cn` 字典归一为简体后搜索；界面与朗读统一简体，不再有繁体 UI/DOM 转换。
 
 ## 下线策略

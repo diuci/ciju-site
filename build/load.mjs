@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { slugify, authorSlugTable, charLen } from './util.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const CONTENT_ROOT = path.resolve(ROOT, process.env.CONTENT_ROOT || '../k12-chinese-poetry')
+const CONTENT_ROOT = path.resolve(ROOT, process.env.CONTENT_ROOT || '../chinese-language-k12')
 const CONTENT_JSON = path.join(CONTENT_ROOT, 'data', 'ciju.json')
 
 const CLASSIC_DYN = ['先秦','春秋','战国','秦','汉','西汉','东汉','新','三国','魏','蜀','吴','晋','西晋','东晋','南北朝','南朝','北朝','北魏','后秦','前秦','十六国','南齐','北齐','梁','陈','隋','唐','初唐','盛唐','中唐','晚唐','五代','五代十国','宋','北宋','南宋','辽','金','西夏','元','明','清','汉乐府','乐府','近代','魏晋','周','西周','东周','南朝梁','南朝宋','唐宋','北周']
@@ -54,7 +54,7 @@ function buildIndices(pieces, scenes, moods, places) {
 
 export async function loadAll() {
   if (!fs.existsSync(CONTENT_JSON)) {
-    throw new Error(`缺少文本内容仓产物：${CONTENT_JSON}\n请先在 k12-chinese-poetry 运行 npm run build，或设置 CONTENT_ROOT。`)
+    throw new Error(`缺少文本内容仓产物：${CONTENT_JSON}\n请先在 chinese-language-k12 运行 npm run build，或设置 CONTENT_ROOT。`)
   }
   const data = JSON.parse(fs.readFileSync(CONTENT_JSON, 'utf8'))
   const warnings = []
