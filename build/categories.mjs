@@ -183,7 +183,7 @@ export function dailyPage(D) {
   const safeJSON = JSON.stringify(pub).replace(/</g, '\\u003c');
   const content = `<div class="wrap daily-wrap">
     <section class="daily-card" data-daily>
-      <span class="hero-kicker">每日好句 · 说好句</span>
+      <h1 class="daily-title">每日好句 · 说好句</h1>
       <blockquote id="daily-quote">正在取今日好句…</blockquote>
       <p id="daily-src" class="daily-src"></p>
       <p id="daily-note" class="daily-note"></p>

@@ -147,3 +147,10 @@ test('旧 Service Worker 升级后清旧缓存，retired 深链与旧数据优�
   listeners.get('fetch')({ request: { url: 'https://ciju.test/', method: 'GET', mode: 'navigate' }, respondWith: p => { homePromise = p; } });
   assert.equal((await homePromise).status, 200, '正常首页不受 retired 拦截影响');
 });
+
+test('每日好句页有唯一可见 h1', () => {
+  const html = read('www/daily/index.html');
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, '每日好句页应恰有一个 h1');
+  assert.ok(html.includes('class="daily-title"'), 'h1 使用可见标题样式');
+  assert.ok(html.includes('每日好句'));
+});
