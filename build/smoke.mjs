@@ -47,6 +47,8 @@ console.log('\n▍1 路由可达');
 const routes = [
   ['/', '首页'], ['/search/', '搜索跳转'],
   ['/scenes/', '场景索引'], ['/moods/', '心情索引'], ['/places/', '地点索引'], ['/authors/', '作者索引'],
+  ['/xiehouyu/', '歇后语列表'], ['/chengyu/', '成语典故列表'], ['/mingyan/', '名言警句列表'], ['/duilian/', '对联库列表'], ['/daily/', '每日好句'],
+  ['/xiehouyu/xy-001/', '歇后语详情'], ['/chengyu/cy-001/', '成语典故详情'], ['/mingyan/my-001/', '名言警句详情'], ['/duilian/dl-001/', '对联详情'],
   ['/?view=about', '关于(查询串)'], ['/?view=jq', '节气索引(查询串)'],
   [`/scenes/?id=${sceneId}`, '场景详情(查询串)'],
   [`/scenes/?type=g&id=${groupId}`, '大类详情(场景区)'],
@@ -125,7 +127,7 @@ ok(ati.status === 200 && ati.type === 'image/png', `apple-touch-icon.png 可取�
 console.log('\n▍6 SEO 物料（4.1 / 4.3）');
 const sm = await get('/sitemap.xml');
 const locs = [...sm.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-ok(sm.status === 200 && locs.length === 5, `sitemap.xml 可取，${locs.length} 条（首页 + 4 枢纽）`);
+ok(sm.status === 200 && locs.length === 10, `sitemap.xml 可取，${locs.length} 条（首页 + 4 枢纽 + 5 新栏目）`);
 // 全部 sitemap 条目实测可访问，确认无死链
 let dead = [];
 for (const u of locs) {

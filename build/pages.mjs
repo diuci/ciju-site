@@ -10,7 +10,7 @@ function aboutView() {
 <p>人在某些时刻是需要一句话的。</p>
 <p>爬到山顶风灌进衣服的时候，站在江边看水一直流走的时候，查到分数手还在抖的时候，把人送进安检口那边的时候，凌晨两点写字楼只剩自己这盏灯的时候——心里明明翻涌着东西，打开输入框却只敲得出"绝了""破防了""好美啊"。</p>
 <p>不是没有感受，是没有词。</p>
-<p>积累馆就是干这个的：把古今中外的好词好句拆成能直接用的短句，按<b>具体处境</b>码放整齐。不按"唐诗宋词元曲"分，那是给做题用的；按"爬到山顶那一刻""查到成绩、放榜、录取""发现父母老了"分，因为你是带着处境来的，不是带着朝代来的。</p>
+<p>积累馆就是干这个的：把公版好词好句拆成能直接用的短句，按<b>具体处境</b>码放整齐；再配歇后语、成语典故、名言警句、对联库与每日好句仿写，攒一句就能用。不按"唐诗宋词元曲"分，那是给做题用的；按"爬到山顶那一刻""查到成绩、放榜、录取""发现父母老了"分，因为你是带着处境来的，不是带着朝代来的。</p>
 
 <h2>这里跟别的诗词站有什么不一样</h2>
 <ul>
@@ -18,11 +18,11 @@ function aboutView() {
 <li><b>一句多挂。</b>同一句话在不同处境下都成立的，就同时出现在多个场景里。"行到水穷处，坐看云起时"既在"一个人在路上"，也在"很努力但没有结果"，还在"放下、算了、不争了"。</li>
 <li><b>标了怎么用。</b>每句下面有一行"怎么用"，告诉你这句适合发在哪、配什么图、会不会显得用力过猛。这是本站最花功夫的部分。</li>
 <li><b>标了长度。</b>极短的（12 字以内）适合当签名、当标题、当口播；偏长的适合写在长文里。挑之前先看这个。</li>
-<li><b>中外都收。</b>古诗词、词曲、诸子文言、近现代作家、外国诗人与哲人、经典电影台词，外文都附原文。</li>
+<li><b>只收公版。</b>公开词句只保留可证公版的中国古典名句与本站新产公版诗文摘句；另设歇后语、成语典故、名言警句、对联与每日好句仿写，每条标明来源与许可。</li>
 </ul>
 
 <h2>收录与权利状态</h2>
-<p>古典、近现代和外国词句分别记录作者、作品与出处；未逐条核验许可的内容保留待核验状态，不自动推定公有领域。</p>
+<p>本站只公开展示可证公版（中国古典 1911 年前作品）与本站新产公版摘句，全部逐条完成版权判级；其余存量词句已从公开口径下架留档，不再展示或进入搜索。</p>
 
 <h2>关于准确性</h2>
 <p>中文互联网上流传的"名人名言"里有相当一部分是伪造的，尤其挂在鲁迅、张爱玲、泰戈尔、村上春树、尼采名下的。本站收录时的原则是：<b>拿不准出处的宁可不收</b>。无署名的句子不挂在名人名下，而是按来源归类——出自典籍的标典籍，口耳相传的标谚语，节气节日的标节令，当代流传又确实查不到出处的，老实标为"出处待考"。若你发现错漏，非常欢迎指出。</p>
@@ -73,7 +73,20 @@ export function homePage(D) {
   </div>
 </section>`;
 
+  const cc = D.categoryCounts || { xiehouyu: 500, chengyu: 150, mingyan: 200, duilian: 120 };
+  const catsBlock = `<section class="g-block cat-entries" aria-label="积累馆品类入口">
+  <h2 class="g-title"><span>四类积累，一起说好句</span><span>好词好句 · 歇后语 · 成语典故 · 名言警句</span></h2>
+  <div class="entry-grid">
+    <a class="entry-card entry-main" href="${R}scenes/"><b>好词好句</b><i>按处境找一句能用的：${D.pieces.length} 条公版可复制词句</i><em>进入 ›</em></a>
+    <a class="entry-card" href="${R}xiehouyu/"><span class="ec-ico">歇</span><b>歇后语 ${cc.xiehouyu} 条</b><i>谐音 · 人物 · 生活 · 寓意</i><em>翻一翻 ›</em></a>
+    <a class="entry-card" href="${R}chengyu/"><span class="ec-ico">成</span><b>成语典故 ${cc.chengyu} 个</b><i>出处原文 · 典故故事 · 例句</i><em>看典故 ›</em></a>
+    <a class="entry-card" href="${R}mingyan/"><span class="ec-ico">言</span><b>名言警句 ${cc.mingyan} 条</b><i>10 大主题 · 公版原文 · 白话</i><em>抄一句 ›</em></a>
+    <a class="entry-card" href="${R}duilian/"><span class="ec-ico">联</span><b>对联库 ${cc.duilian} 副</b><i>名联 40 · 自产练习联 80</i><em>对一对 ›</em></a>
+    <a class="entry-card entry-daily" href="${R}daily/"><span class="ec-ico">每</span><b>每日好句 · 仿写</b><i>每天一句，照着写一句</i><em>去仿写 ›</em></a>
+  </div>
+</section>`;
   const content = `<div class="wrap">
+${catsBlock}
 <section id="today" class="today" data-today hidden></section>
 <div id="random" class="random-box" data-random-box hidden></div>
 ${D.scenesByGroup.map(g => `<section class="g-block">

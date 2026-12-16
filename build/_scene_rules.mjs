@@ -33,7 +33,7 @@ const RULES = [
   [['烟花', '焰火', '灯火'], ['yanhuo', 'luying', 'ditie']],
   [['打游戏', '游戏', '开黑', '副本', '排位'], ['youxi']],
   [['听歌', '音乐', '旋律', '副歌', '单曲循环', 'livehouse'], ['tingyinyue', 'zijia', 'guangchangwu']],
-  [['唱歌', 'K歌', 'ktv', '麦'], ['changge']],
+  [['唱歌', 'K歌', 'ktv', '麦克风'], ['changge']],
   [['看电影', '电影', '片尾', '影院', '追剧', '剧集'], ['dianying', 'zhuiju']],
   [['演唱会', '音乐节', '大合唱'], ['yinyuehui', 'duyun']],
   [['球赛', '看球', '世界杯', '进球'], ['kanqiu']],

@@ -16,9 +16,9 @@ test('产品配置只保留积累馆（好词好句）栏目与正式域名', ()
   assert.equal(SITE.shortName, '积累馆');
   assert.equal(SITE.origin, 'https://ciju.diuci.com');
   assert.equal(SITE.base, '/');
-  assert.ok(NAV.some(n => n.label === '今日'));
-  assert.ok(NAV.some(n => n.label === '随机'));
-  assert.ok(NAV.some(n => n.label === '二十四节气'));
+  for (const label of ['好词好句', '歇后语', '成语典故', '名言警句', '每日好句', '场景', '心情', '地点', '作者']) {
+    assert.ok(NAV.some(n => n.label === label), `导航应含「${label}」`);
+  }
   assert.ok(!JSON.stringify(NAV).match(/works|games|原文|游戏|月冕|大作战/));
 });
 
@@ -38,7 +38,7 @@ test('去重产物与心情别名可审计且与站点索引一致', () => {
 
 test('出处元数据与同作品推荐依赖保留，原文全文不进入装载结果', async () => {
   const D = await loadAll();
-  assert.ok(D.pieces.length > 7000);
+  assert.ok(D.pieces.length >= 6000);
   assert.equal(D.works, undefined);
   assert.ok(D.pieces.some(p => p.a && p.w && p.d));
   assert.ok(D.pieces.filter(p => p.w).length > 1000);
@@ -95,7 +95,8 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.doesNotMatch(css, /\.q-work|\.w-card|\.wd-body|\.g-card|\.g-play/);
   assert.ok(exists('www/assets/core/chrome.css') && exists('www/assets/core/navigation.mjs'));
   const sitemap = read('www/sitemap.xml');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 5);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 10);
+  for (const p of ['/xiehouyu/', '/chengyu/', '/mingyan/', '/duilian/', '/daily/']) assert.ok(sitemap.includes(p), '站点地图应含 ' + p);
   assert.ok(!sitemap.includes('ciju.net') && !/works|games/.test(sitemap));
   assert.match(read('www/robots.txt'), /Disallow: \/works\//);
   assert.match(read('www/robots.txt'), /Disallow: \/games\//);
