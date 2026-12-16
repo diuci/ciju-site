@@ -90,7 +90,7 @@ function renderList(kind, payload) {
     <span class="hero-kicker">${esc(meta.kicker)}</span>
     <h1>${esc(meta.title)}</h1>
     <p class="hero-sub">${esc(meta.sub)}</p>
-    <div class="hero-hot"><a href="../">回好词好句</a><a href="../scenes/">全部好词好句</a><a href="https://diuci.com/search/">全站搜索</a></div>
+    <div class="hero-hot"><a href="../">回好词好句</a><a href="../scenes/">全部好词好句</a><a href="https://diuci.com/search/">全站搜索</a>${kind === 'chengyu' ? '<a href="https://k12.diuci.com/zibian/">学语文 · 字词辨析</a><a href="https://k12.diuci.com/mingju/">名句主题</a><a href="https://k12.diuci.com/jieqi/">二十四节气</a>' : ''}</div>
   </div></section>`;
   const content = `<div class="wrap cat-wrap">
     <div class="cat-tools">
@@ -135,7 +135,14 @@ function renderDetail(kind, it, idx, items) {
       <h2>出处原文</h2><blockquote>${esc(it.sourceQuote)}<cite>——${esc(it.source)}</cite></blockquote>
       <h2>典故故事</h2><p>${esc(it.story)}</p>
       <h2>现代用法</h2><p>${esc(it.usage)}</p>
-      <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>`;
+      <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
+      <section class="cd-related"><h2>接着学</h2><ul>
+        <li><a href="https://k12.diuci.com/zibian/">学语文 · 字词辨析</a>：辨清形近字、多音字与易错字，成语不写错别字</li>
+        <li><a href="https://k12.diuci.com/mingju/">学语文 · 名句主题</a>：按十二个主题找诗文名句，写作时和成语互相映照</li>
+        <li><a href="https://k12.diuci.com/jieqi/">学语文 · 二十四节气</a>：按四季看三候、习俗与库内诗词</li>
+        <li><a href="https://play.diuci.com/chengyu/">游戏乐园 · 成语接龙</a>：用 150 个成语典故的成语库玩一局</li>
+        <li><a href="https://diuci.com/search/?q=${encodeURIComponent(it.word)}">全站搜索「${esc(it.word)}」</a>：在八个分站里找相关诗文与内容</li>
+      </ul></section>`;
   } else if (kind === 'mingyan') {
     body = `<blockquote class="cd-quote">${esc(it.quote)}<cite>——${esc(it.source)}</cite></blockquote>
       <h2>主题</h2><p>${esc(it.theme)}</p>
