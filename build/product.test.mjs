@@ -11,9 +11,9 @@ const read = p => fs.readFileSync(p, 'utf8');
 const exists = p => fs.existsSync(p);
 const contentRoot = process.env.CONTENT_ROOT || '../chinese-language-k12';
 
-test('产品配置只保留好词好句栏目与正式域名', () => {
-  assert.equal(SITE.name, '好词好句');
-  assert.equal(SITE.shortName, '词句');
+test('产品配置只保留积累馆（好词好句）栏目与正式域名', () => {
+  assert.equal(SITE.name, '积累馆');
+  assert.equal(SITE.shortName, '积累馆');
   assert.equal(SITE.origin, 'https://ciju.diuci.com');
   assert.equal(SITE.base, '/');
   assert.ok(NAV.some(n => n.label === '今日'));
@@ -80,16 +80,16 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.ok(man.shards.length > 0 && man.index && man.suggest && man.pinyin);
   assert.equal(read('www/CNAME'), 'ciju.diuci.com');
   const home = read('www/index.html');
-  assert.match(home, /<span class="dc-brand-t">好词好句<\/span>/);
+  assert.match(home, /<span class="dc-brand-t">积累馆<\/span>/);
   assert.match(home, /class="ciju-subnav"/);
   assert.match(home, /data-today/);
   assert.match(home, /data-random/);
   assert.doesNotMatch(home, /data-lang-toggle|查看原文|\/games\/|\/works\//);
   const tabCount = [...home.matchAll(/class="([^"]*)"/g)].filter(match => match[1].split(/\s+/).includes('dc-tab')).length;
-  assert.equal(tabCount, 8);
-  assert.match(home, /<span class="tx">词句<\/span>/);
+  assert.equal(tabCount, 5);
+  assert.match(home, /<span class="tx">攒<\/span>/);
   assert.equal((home.match(/class="dc-nav-links"/g) || []).length, 1);
-  for (const label of ['首页', '学古诗', '好词好句', '画甲骨', '连词', '猜谜', '汉兜']) assert.ok(home.includes(`>${label}</a>`));
+  for (const label of ['首页', '学语文', '积累馆', '画甲骨', '猜字谜', '汉兜', '连词成句', '游戏乐园']) assert.ok(home.includes(label));
   assert.ok(!home.includes('月冕') && !home.includes('大作战'));
   const css = read('www/assets/style.css');
   assert.doesNotMatch(css, /\.q-work|\.w-card|\.wd-body|\.g-card|\.g-play/);
@@ -99,7 +99,7 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.ok(!sitemap.includes('ciju.net') && !/works|games/.test(sitemap));
   assert.match(read('www/robots.txt'), /Disallow: \/works\//);
   assert.match(read('www/robots.txt'), /Disallow: \/games\//);
-  assert.ok(read('www/llms.txt').startsWith('# 好词好句'));
+  assert.ok(read('www/llms.txt').startsWith('# 积累馆'));
   assert.ok(!read('www/llms.txt').includes('ciju.net'));
 });
 

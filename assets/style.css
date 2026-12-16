@@ -1,4 +1,4 @@
-/* 好词好句站内容样式。外壳、主题令牌和七站导航由 ../diuci-core 在构建时同步。 */
+/* 积累馆（好词好句）内容样式。外壳、主题令牌和七站导航由 ../diuci-core 在构建时同步。 */
 @import url("core/tokens.css");
 @import url("core/chrome.css");
 :root{

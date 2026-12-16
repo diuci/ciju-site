@@ -2,7 +2,7 @@
   "name": "ciju",
   "version": "0.1.0",
   "private": true,
-  "description": "词句 — 按此刻的处境找好词好句",
+  "description": "积累馆 — 按此刻的处境找好词好句",
   "type": "module",
   "scripts": {
     "sync:core": "node ../diuci-core/tools/sync.mjs --target .",

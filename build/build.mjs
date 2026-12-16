@@ -85,7 +85,7 @@ const D = await loadAll();
   const P = D.pieces;
   let c = 0, mo = 0, wo = 0;
   P.forEach(p => { if (p.origin === 'classic') c++; else if (p.origin === 'modern') mo++; else wo++; });
-  SITE.desc = `按此刻的处境找词句。登顶、放榜、送别、深夜加班……${D.scenes.length} 个具体场景、${D.moods.length} 种心情、${D.places.length} 处地点，收录 ${P.length} 条可复制的词句（古典 ${c} · 近现代 ${mo} · 外国 ${wo}），出自 ${D.authors.length} 位古今中外作者，覆盖 24 节气。每一句都标好出处、怎么用、长度与白话译文，支持语音朗读、一键复制，点一下就带走。`;
+  SITE.desc = `积累馆：按此刻的处境找好词好句。登顶、放榜、送别、深夜加班……${D.scenes.length} 个具体场景、${D.moods.length} 种心情、${D.places.length} 处地点，收录 ${P.length} 条可复制的词句（古典 ${c} · 近现代 ${mo} · 外国 ${wo}），出自 ${D.authors.length} 位古今中外作者，覆盖 24 节气。每一句都标好出处、怎么用、长度与白话译文，支持语音朗读、一键复制，点一下就带走。`;
 })();
 
 const vueShell = await buildVueShell();
@@ -144,7 +144,7 @@ writePage('authors', authorsIndexPage(D)); n++;
 writePage('search', searchPage(D)); n++;
 // 404 / 下线说明统一使用 diju-core 外壳，并纳入 SW 版本哈希。
 write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这句，还没收</h1><p class="hero-sub">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><div class="hero-hot"><a href="./">回到首页</a><a href="scenes/">全部场景</a><a href="https://diuci.com/search/">全站搜索</a></div></div></section>` }));
-write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">好词好句站现在只保留词句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
+write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">积累馆现在只保留好词好句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
 
 
 // 静态资源 + ../diuci-core 统一外壳（构建时同步，源文件不复制进仓库 assets）。
@@ -324,7 +324,7 @@ write('llms.txt', `# ${SITE.name}
 
 > ${SITE.desc}
 
-${SITE.name} 是一个按「具体处境」组织的中文好词好句检索站。与按朝代、体裁分类的传统诗词站不同，本站把古今中外的作品拆成可直接使用的短句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议。
+${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文好词好句馆。与按朝代、体裁分类的传统诗词站不同，本站把古今中外的作品拆成可直接使用的短句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议。
 
 ## 数据规模
 - 词句：${D.pieces.length} 条

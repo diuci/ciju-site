@@ -11,7 +11,7 @@ function mountProgressBar() {
   const bar = document.createElement('div');
   bar.className = 'dl-bar';
   bar.setAttribute('role', 'progressbar');
-  bar.setAttribute('aria-label', '好词好句数据加载进度');
+  bar.setAttribute('aria-label', '积累馆数据加载进度');
   bar.setAttribute('aria-valuemin', '0');
   bar.setAttribute('aria-valuemax', '100');
   bar.innerHTML = '<i></i>';
