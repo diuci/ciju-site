@@ -128,10 +128,10 @@ function renderDetail(kind, it, idx, items) {
   const prev = items[idx - 1], next = items[idx + 1];
   let body = '';
   if (kind === 'xiehouyu') {
-    body = `<div class="cd-lead"><b>${esc(it.riddle)}</b><strong>—— ${esc(it.answer)}</strong></div>
+    body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.riddle)}</h1><strong>—— ${esc(it.answer)}</strong></div>
       <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
   } else if (kind === 'chengyu') {
-    body = `<div class="cd-lead"><b>${esc(it.word)}</b><em>${esc(it.pinyin)}</em></div>
+    body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.word)}</h1><em>${esc(it.pinyin)}</em></div>
       <h2>出处原文</h2><blockquote>${esc(it.sourceQuote)}<cite>——${esc(it.source)}</cite></blockquote>
       <h2>典故故事</h2><p>${esc(it.story)}</p>
       <h2>现代用法</h2><p>${esc(it.usage)}</p>
@@ -144,11 +144,11 @@ function renderDetail(kind, it, idx, items) {
         <li><a href="https://diuci.com/search/?q=${encodeURIComponent(it.word)}">全站搜索「${esc(it.word)}」</a>：在八个分站里找相关诗文与内容</li>
       </ul></section>`;
   } else if (kind === 'mingyan') {
-    body = `<blockquote class="cd-quote">${esc(it.quote)}<cite>——${esc(it.source)}</cite></blockquote>
+    body = `<h1 class="cd-title cd-quote-h1">${esc(it.quote)}<cite>——${esc(it.source)}</cite></h1>
       <h2>主题</h2><p>${esc(it.theme)}</p>
       <h2>白话释义</h2><p>${esc(it.paraphrase)}</p>`;
   } else {
-    body = `<div class="cd-couplet"><p><span>上联</span><b>${esc(it.upper)}</b></p><p><span>下联</span><b>${esc(it.lower)}</b></p></div>
+    body = `<h1 class="sr-only">${esc(it.upper)} ${esc(it.lower)}</h1><div class="cd-couplet"><p><span>上联</span><b>${esc(it.upper)}</b></p><p><span>下联</span><b>${esc(it.lower)}</b></p></div>
       <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>难度</dt><dd>${esc(it.difficulty)}</dd><dt>出处</dt><dd>${esc(it.source)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd></dl>`;
   }
   const short = (x) => kind === 'chengyu' ? x.word : kind === 'xiehouyu' ? x.riddle.slice(0, 12) : kind === 'mingyan' ? x.quote.slice(0, 14) : x.upper.slice(0, 14);
