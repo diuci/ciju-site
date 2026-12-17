@@ -27,9 +27,9 @@ test('构建产物包含锁定核心的统一 UI 层', () => {
 const norm = s => (s || '').replace(/[\s，。、？！；：""''‘’“”（）()《》·—…\-.,!?;:]/g, '');
 
 test('loadAll 数据完整性：总数与零告警', async () => {
-  assert.ok(D.pieces.length >= 7000, `总词句应 ≥ 7000（质量清理后当前 ${D.pieces.length}）`);
-  assert.equal(D.warnings.length, 2, '质量清理后仅允许空场景与偏少场景两条提醒');
-  assert.ok(D.warnings.every(w => /^(空场景|偏少场景)/.test(w)), '警告应只来自场景覆盖');
+  assert.ok(D.pieces.length >= 6000, `公开词句应 ≥ 6000（版权治理后当前 ${D.pieces.length}）`);
+  assert.equal(D.warnings.length, 0, '场景补短板后应零告警（每场景 ≥ 8 句）');
+  assert.ok(D.warnings.every(w => /^(空场景|偏少场景)/.test(w)), '若出现警告，应只来自场景覆盖');
 });
 
 test('维度规模：场景、心情、地点与词句引用一致', async () => {
@@ -69,17 +69,18 @@ test('低信息量词句已随质量清理移除，不再需要推荐排除', as
   assert.equal(D.pieces.filter(p => p.rec === false).length, 0);
 });
 
-test('分类：古典仍是最大类别，且 world 类无中国朝代混入', async () => {
+test('分类：公开口径只保留古典公版词句，现代与外国来源均下架', async () => {
   const c = D.pieces.filter(p => p.origin === 'classic').length;
   const wo = D.pieces.filter(p => p.origin === 'world').length;
   const mo = D.pieces.filter(p => p.origin === 'modern').length;
   assert.equal(c + wo + mo, D.pieces.length);
-  // 去重后古典仍是最大类别，但不再用固定条数锁死内容精炼。
-  assert.ok(c > mo && c > wo, '古典应仍是第一大类别（>现代 且 >世界）');
-  assert.ok(c > 4800, '古典应 >4800，防止误删');
-  const CN = ['先秦','春秋','战国','秦','汉','东晋','魏','金','南北朝','北魏','南朝'];
-  const bad = D.pieces.filter(p => p.origin === 'world' && !p.o && CN.includes((p.d || '').trim()));
-  assert.equal(bad.length, 0, 'world 类不应混入中国朝代写法');
+  assert.equal(c, D.pieces.length, '公开词句应全部为古典公版');
+  assert.equal(wo, 0, '世界文学（版权未证）不应进入公开口径');
+  assert.equal(mo, 0, '现代版权词句不应进入公开口径');
+  assert.ok(c >= 6000, '古典公版应 ≥6000');
+  const root = path.resolve(process.env.CONTENT_ROOT || '../chinese-language-k12');
+  const raw = JSON.parse(fs.readFileSync(path.join(root, 'data', 'ciju-public.json'), 'utf8'));
+  assert.ok(raw.pieces.every(p => p.rights && p.rights.text === 'verified_public'), '每条均应有 verified_public 版权标记');
 });
 
 test('经典古籍归属：陶渊明/曹植/元好问/郦道元应归古典', async () => {
@@ -125,9 +126,9 @@ test('场景全覆盖：junlv 存在且有词句', async () => {
   assert.ok(n > 0, 'junlv 应有词句');
 });
 
-test('世界文学代表性译作保留外文原句', async () => {
-  const p = D.pieces.find(x => x.t.includes('生存还是毁灭'));
-  assert.ok(p && p.o, '哈姆雷特名句应有外文原句');
+test('版权隔离：外国译作与未核验现代句不进入公开数据', async () => {
+  assert.equal(D.pieces.filter(p => p.o).length, 0, '不应有外国原句');
+  assert.equal(D.pieces.find(x => x.t.includes('生存还是毁灭')), undefined, '哈姆雷特等外国译作应下架留档');
 });
 
 test('标签合并机制：重复正文的标签并入先收录条目', async () => {

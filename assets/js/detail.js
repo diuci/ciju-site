@@ -53,7 +53,7 @@ function showStatic(id) {
   if (view) {
     view.hidden = false;
     view.scrollIntoView();
-    document.title = (view.dataset.title ? view.dataset.title + ' - ' : '') + '好词好句';
+    document.title = (view.dataset.title ? view.dataset.title + ' - ' : '') + '积累馆';
   }
 }
 
@@ -106,7 +106,7 @@ function showDetail(cfg, id) {
     const recs = await getCards(gids.slice(0, PAGE));
     hideChrome(root);
     root.innerHTML = detailHTML(cfg, entry, gids, recs, R, meta, f);
-    document.title = `${entry.name} - 好词好句`;
+    document.title = `${entry.name} - 积累馆`;
     bindDetailList(root, cfg.facet, facetId);
     LIST = { root, gids, shown: Math.min(PAGE, gids.length), R };
   }).catch(e => console.error('[detail]', e));
@@ -296,7 +296,7 @@ function showGroupDetail(id) {
     ${filterBarHTML(f)}
     <div data-dlist>${detailCardsHTML(recs, R, gids.length)}</div>
     <section class="also"><h2>换一类看看</h2><div class="also-list">${otherGroups}</div></section></div>`;
-    document.title = `${g.name} - 好词好句`;
+    document.title = `${g.name} - 积累馆`;
     bindDetailList(root, 'g', id);
     LIST = { root, gids, shown: Math.min(PAGE, gids.length), R };
   }).catch(e => console.error('[group]', e));
@@ -331,12 +331,12 @@ function showJqDetail(id) {
         <div class="jq-item"><b>饮食</b><span>${esc(j.food || '')}</span></div>
       </div>
       ${recs.length ? `<p class="jq-link">相关场景：<a href="${R}scenes/?id=${sid}">${esc(sceneName)}（${gids.length} 句）</a></p>` : ''}
-      ${recs.length ? `<div class="q-list">${recs.map(r => renderCard(r, { R })).join('')}</div>` : '<p class="lead">好词好句整理中…</p>'}
+      ${recs.length ? `<div class="q-list">${recs.map(r => renderCard(r, { R })).join('')}</div>` : '<p class="lead">积累馆整理中…</p>'}
       <div class="jq-nav">
         <a class="chip" href="${R}scenes/?type=jq&id=${prev.id}">← ${esc(prev.name)}</a>
         <a class="chip" href="${R}scenes/?type=jq&id=${next.id}">${esc(next.name)} →</a>
       </div>
     </div>`;
-    document.title = `${j.name} · 二十四节气 - 好词好句`;
+    document.title = `${j.name} · 二十四节气 - 积累馆`;
   }).catch(e => console.error('[jq]', e));
 }

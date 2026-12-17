@@ -12,6 +12,7 @@ const FILES = [
   'styles/ui.css',
   'runtime/navigation.mjs',
   'runtime/theme.mjs',
+  'runtime/progress.mjs',
 ];
 
 export function syncCore(outDir) {

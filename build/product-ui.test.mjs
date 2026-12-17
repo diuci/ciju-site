@@ -46,8 +46,9 @@ try {
 
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector('.dc-brand-t', { timeout: 15000 });
-  ok((await page.locator('.dc-brand-t').textContent()).trim() === '好词好句', '顶栏品牌为好词好句');
-  ok(await page.locator('.dc-nav-links a').count() === 8, '桌面顶栏统一八站导航');
+  ok((await page.locator('.dc-brand-t').textContent()).trim() === '积累馆', '顶栏品牌为积累馆');
+  ok(await page.locator('.dc-nav-group').count() === 4, '桌面顶栏四个分组');
+  ok(await page.locator('.dc-nav-site').count() === 7, '桌面顶栏七个分站入口');
   ok(!(await page.locator('body').innerText()).includes('月冕') && !(await page.locator('body').innerText()).includes('大作战'), '月冕和大作战不进入导航');
   ok(await page.locator('.ciju-subnav').count() === 1, '站内栏目作为二级导航');
   ok(await page.locator('[data-lang-toggle]').count() === 0 && await page.locator('html').getAttribute('lang') === 'zh-CN', '旧繁体偏好不生效，界面统一简体');
@@ -64,10 +65,10 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   ok(await page.locator('.dc-tabbar').isVisible(), '移动端全局底栏显示');
-  ok(await page.locator('.dc-tab').count() === 8, '移动底栏为统一八站');
-  ok((await page.locator('.dc-tab.on .tx').textContent()).trim() === '词句', '本站底栏短名为词句');
+  ok(await page.locator('.dc-tab').count() === 5, '移动底栏为五格');
+  ok((await page.locator('.dc-tab.on .tx').textContent()).trim() === '攒', '本站底栏高亮攒');
   const tabHrefs = await page.locator('.dc-tab').evaluateAll(els => els.map(e => e.href));
-  ok(!tabHrefs.some(href => href.includes('ciju.diuci.com/games')), '词句站底栏不包含已下线游戏路由');
+  ok(!tabHrefs.some(href => href.includes('ciju.diuci.com/games')), '积累馆底栏不包含已下线游戏路由');
 
   ok((await page.locator('.hero-search').getAttribute('action')) === 'https://diuci.com/search/', '首页搜索统一提交主站');
   ok(await page.locator('.ciju-subnav a[href="search/"]').count() === 0, '站内导航不再保留独立搜索');

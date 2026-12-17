@@ -20,6 +20,7 @@ import { buildPinyin } from './pinyinidx.mjs';
 import { buildToday } from './today.mjs';
 import { syncCore } from './sync-core.mjs';
 import { buildVueShell, clientAssets } from './vue-shell.mjs';
+import { loadCategories, buildCategories, dailyPage } from './categories.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -79,13 +80,14 @@ function copyDir(src, dest) {
 
 const t0 = Date.now();
 const D = await loadAll();
+const CATS = loadCategories(process.env.CONTENT_ROOT ? path.resolve(process.env.CONTENT_ROOT) : path.join(ROOT, '..', 'chinese-language-k12'));
+D.categoryCounts = { xiehouyu: CATS.xiehouyu.items.length, chengyu: CATS.chengyu.items.length, mingyan: CATS.mingyan.items.length, duilian: CATS.duilian.items.length, yanyu: CATS.yanyu.items.length };
 
 // 站点简介动态化：把全站数据写进 SITE.desc（随数据变化自动更新，用于首页简介/meta/JSON-LD）
 (function buildDesc() {
   const P = D.pieces;
-  let c = 0, mo = 0, wo = 0;
-  P.forEach(p => { if (p.origin === 'classic') c++; else if (p.origin === 'modern') mo++; else wo++; });
-  SITE.desc = `按此刻的处境找词句。登顶、放榜、送别、深夜加班……${D.scenes.length} 个具体场景、${D.moods.length} 种心情、${D.places.length} 处地点，收录 ${P.length} 条可复制的词句（古典 ${c} · 近现代 ${mo} · 外国 ${wo}），出自 ${D.authors.length} 位古今中外作者，覆盖 24 节气。每一句都标好出处、怎么用、长度与白话译文，支持语音朗读、一键复制，点一下就带走。`;
+  const CC = D.categoryCounts;
+  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 公版诗文新编摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副、谚语与惯用语 ${CC.yanyu} 条与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
 })();
 
 const vueShell = await buildVueShell();
@@ -143,8 +145,10 @@ writePage('places', placesIndexPage(D)); n++;
 writePage('authors', authorsIndexPage(D)); n++;
 writePage('search', searchPage(D)); n++;
 // 404 / 下线说明统一使用 diju-core 外壳，并纳入 SW 版本哈希。
-write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这句，还没收</h1><p class="hero-sub">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><div class="hero-hot"><a href="./">回到首页</a><a href="scenes/">全部场景</a><a href="https://diuci.com/search/">全站搜索</a></div></div></section>` }));
-write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">好词好句站现在只保留词句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
+writePage('daily', dailyPage(D)); n++;
+for (const pg of buildCategories(CATS)) { write(pg.rel, pg.html); if (pg.rel.endsWith('/index.html')) n++; }
+write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="dc-not-found"><p class="dc-not-found-code" aria-hidden="true">404</p><h1>这句，还没收</h1><p class="dc-not-found-desc">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><form class="dc-not-found-search" action="https://diuci.com/search/" method="get" role="search"><label class="dc-sr-only" for="dcNotFoundQ">全站搜索</label><input id="dcNotFoundQ" type="search" name="q" placeholder="搜一句好词、一首诗、一个字谜…" autocomplete="off"><button class="dc-button" type="submit">全站搜索</button></form><div class="dc-not-found-links"><a class="dc-button" href="./">回积累馆首页</a><a class="dc-chip" href="scenes/">全部场景</a><a class="dc-chip" href="moods/">按心情找</a><a class="dc-chip" href="daily/">每日好句</a></div></section>` }));
+write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">积累馆现在只保留好词好句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
 
 
 // 静态资源 + ../diuci-core 统一外壳（构建时同步，源文件不复制进仓库 assets）。
@@ -228,7 +232,7 @@ const shellBuf = Buffer.concat([
 ]);
 // 页面 HTML 也纳入 SW 版本哈希：否则只改页面（不改数据/JS/CSS）时，老用户 SW 版本号不变、
 // 浏览器不重装，cache-first 的页面会一直返回旧 HTML（作者页多次改版都踩过这个坑）。
-const PAGE_RELS = ['index.html', 'scenes/index.html', 'moods/index.html', 'places/index.html', 'authors/index.html', 'search/index.html', '404.html', 'gone.html'];
+const PAGE_RELS = ['index.html', 'scenes/index.html', 'moods/index.html', 'places/index.html', 'authors/index.html', 'search/index.html', 'xiehouyu/index.html', 'chengyu/index.html', 'mingyan/index.html', 'duilian/index.html', 'yanyu/index.html', 'daily/index.html', '404.html', 'gone.html'];
 const pageFiles = PAGE_RELS.filter(f => fs.existsSync(path.join(OUT, f)));
 const pageBuf = Buffer.concat(pageFiles.map(f => fs.readFileSync(path.join(OUT, f))));
 const APP_VER = createHash('sha256').update(DATA_VER).update(shellBuf).update(pageBuf).digest('hex').slice(0, 8);
@@ -281,7 +285,7 @@ write('.nojekyll', '');
 write('CNAME', SITE.origin.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 // Service Worker：让站点具备 App 体验（可安装、可离线、秒开）
 write('sw.js', `const APP='ciju-app-${APP_VER}';
-const SHELL=['./','./index.html','./assets/style.css','./assets/core/tokens.css','./assets/core/chrome.css','./assets/core/navigation.mjs','./assets/core/theme.mjs','./assets/vue/main.js','./assets/msgpack.min.js','./assets/manifest.webmanifest','./assets/icon.svg','./404.html','./gone.html','./scenes/','./moods/','./places/','./authors/','./search/','./data/today.json.gz','./data/meta.json.gz','./data/geo.json.gz',${JS_MODULES.map(f => `'./assets/js/${f}'`).join(',')}];
+const SHELL=['./','./index.html','./assets/style.css','./assets/core/tokens.css','./assets/core/chrome.css','./assets/core/navigation.mjs','./assets/core/theme.mjs','./assets/vue/main.js','./assets/msgpack.min.js','./assets/manifest.webmanifest','./assets/icon.svg','./404.html','./gone.html','./scenes/','./moods/','./places/','./authors/','./search/','./xiehouyu/','./chengyu/','./mingyan/','./duilian/','./yanyu/','./daily/','./data/today.json.gz','./data/meta.json.gz','./data/geo.json.gz',${JS_MODULES.map(f => `'./assets/js/${f}'`).join(',')}];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(SHELL)).then(()=>true));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==APP).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -312,7 +316,7 @@ self.addEventListener('fetch',e=>{
 });`);
 const base = SITE.origin.replace(/\/$/, '') + SITE.base;
 // sitemap 只含当前产品页面；已下线的 works/games 不收录。
-const urls = ['', 'scenes/', 'moods/', 'places/', 'authors/'];
+const urls = ['', 'xiehouyu/', 'chengyu/', 'mingyan/', 'duilian/', 'yanyu/', 'daily/', 'scenes/', 'moods/', 'places/', 'authors/'];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${base}${u}</loc><changefreq>weekly</changefreq><priority>${u === '' ? '1.0' : '0.9'}</priority></url>`).join('\n')}
@@ -324,10 +328,15 @@ write('llms.txt', `# ${SITE.name}
 
 > ${SITE.desc}
 
-${SITE.name} 是一个按「具体处境」组织的中文好词好句检索站。与按朝代、体裁分类的传统诗词站不同，本站把古今中外的作品拆成可直接使用的短句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议。
+${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆。公开好词好句只保留可证公版的中国古典名句与从仓内公版古诗文选编的摘句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议；另设歇后语、成语典故、名言警句、对联库、谚语与惯用语与每日好句仿写。
 
 ## 数据规模
-- 词句：${D.pieces.length} 条
+- 公版词句：${D.pieces.length} 条（古典公版 + 公版诗文新编摘句）
+- 歇后语：${D.categoryCounts?.xiehouyu ?? 1500} 条
+- 成语典故：${D.categoryCounts?.chengyu ?? 1000} 个
+- 名言警句：${D.categoryCounts?.mingyan ?? 1000} 条
+- 对联：${D.categoryCounts?.duilian ?? 500} 副
+- 谚语与惯用语：${D.categoryCounts?.yanyu ?? 500} 条
 - 场景：${D.scenes.length} 个，归入 ${D.groups.length} 个大类
 - 情绪标签：${D.moods.length} 种
 - 地点标签：${D.places.length} 处
@@ -347,6 +356,12 @@ ${D.groups.map(g => `- ${g.name}（${g.tag}）：${D.scenesByGroup.find(x => x.i
 - 按心情检索：${base}moods/
 - 按地点检索：${base}places/
 - 按作者检索：${base}authors/
+- 歇后语：${base}xiehouyu/
+- 成语典故：${base}chengyu/
+- 名言警句：${base}mingyan/
+- 对联库：${base}duilian/
+- 谚语与惯用语：${base}yanyu/
+- 每日好句 · 仿写小练：${base}daily/
 - 今日：${base}#today
 - 随机一句：${base}#random
 - 关于本站：${base}?view=about

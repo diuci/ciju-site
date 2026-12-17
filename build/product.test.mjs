@@ -11,14 +11,14 @@ const read = p => fs.readFileSync(p, 'utf8');
 const exists = p => fs.existsSync(p);
 const contentRoot = process.env.CONTENT_ROOT || '../chinese-language-k12';
 
-test('产品配置只保留好词好句栏目与正式域名', () => {
-  assert.equal(SITE.name, '好词好句');
-  assert.equal(SITE.shortName, '词句');
+test('产品配置只保留积累馆（好词好句）栏目与正式域名', () => {
+  assert.equal(SITE.name, '积累馆');
+  assert.equal(SITE.shortName, '积累馆');
   assert.equal(SITE.origin, 'https://ciju.diuci.com');
   assert.equal(SITE.base, '/');
-  assert.ok(NAV.some(n => n.label === '今日'));
-  assert.ok(NAV.some(n => n.label === '随机'));
-  assert.ok(NAV.some(n => n.label === '二十四节气'));
+  for (const label of ['好词好句', '歇后语', '成语典故', '名言警句', '每日好句', '场景', '心情', '地点', '作者']) {
+    assert.ok(NAV.some(n => n.label === label), `导航应含「${label}」`);
+  }
   assert.ok(!JSON.stringify(NAV).match(/works|games|原文|游戏|月冕|大作战/));
 });
 
@@ -38,7 +38,7 @@ test('去重产物与心情别名可审计且与站点索引一致', () => {
 
 test('出处元数据与同作品推荐依赖保留，原文全文不进入装载结果', async () => {
   const D = await loadAll();
-  assert.ok(D.pieces.length > 7000);
+  assert.ok(D.pieces.length >= 6000);
   assert.equal(D.works, undefined);
   assert.ok(D.pieces.some(p => p.a && p.w && p.d));
   assert.ok(D.pieces.filter(p => p.w).length > 1000);
@@ -80,26 +80,27 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.ok(man.shards.length > 0 && man.index && man.suggest && man.pinyin);
   assert.equal(read('www/CNAME'), 'ciju.diuci.com');
   const home = read('www/index.html');
-  assert.match(home, /<span class="dc-brand-t">好词好句<\/span>/);
+  assert.match(home, /<span class="dc-brand-t">积累馆<\/span>/);
   assert.match(home, /class="ciju-subnav"/);
   assert.match(home, /data-today/);
   assert.match(home, /data-random/);
   assert.doesNotMatch(home, /data-lang-toggle|查看原文|\/games\/|\/works\//);
   const tabCount = [...home.matchAll(/class="([^"]*)"/g)].filter(match => match[1].split(/\s+/).includes('dc-tab')).length;
-  assert.equal(tabCount, 8);
-  assert.match(home, /<span class="tx">词句<\/span>/);
+  assert.equal(tabCount, 5);
+  assert.match(home, /<span class="tx">攒<\/span>/);
   assert.equal((home.match(/class="dc-nav-links"/g) || []).length, 1);
-  for (const label of ['首页', '学古诗', '好词好句', '画甲骨', '连词', '猜谜', '汉兜']) assert.ok(home.includes(`>${label}</a>`));
+  for (const label of ['首页', '学语文', '积累馆', '画甲骨', '猜字谜', '汉兜', '连词成句', '游戏乐园']) assert.ok(home.includes(label));
   assert.ok(!home.includes('月冕') && !home.includes('大作战'));
   const css = read('www/assets/style.css');
   assert.doesNotMatch(css, /\.q-work|\.w-card|\.wd-body|\.g-card|\.g-play/);
   assert.ok(exists('www/assets/core/chrome.css') && exists('www/assets/core/navigation.mjs'));
   const sitemap = read('www/sitemap.xml');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 5);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 11);
+  for (const p of ['/xiehouyu/', '/chengyu/', '/mingyan/', '/duilian/', '/yanyu/', '/daily/']) assert.ok(sitemap.includes(p), '站点地图应含 ' + p);
   assert.ok(!sitemap.includes('ciju.net') && !/works|games/.test(sitemap));
   assert.match(read('www/robots.txt'), /Disallow: \/works\//);
   assert.match(read('www/robots.txt'), /Disallow: \/games\//);
-  assert.ok(read('www/llms.txt').startsWith('# 好词好句'));
+  assert.ok(read('www/llms.txt').startsWith('# 积累馆'));
   assert.ok(!read('www/llms.txt').includes('ciju.net'));
 });
 
@@ -145,4 +146,11 @@ test('旧 Service Worker 升级后清旧缓存，retired 深链与旧数据优�
   let homePromise;
   listeners.get('fetch')({ request: { url: 'https://ciju.test/', method: 'GET', mode: 'navigate' }, respondWith: p => { homePromise = p; } });
   assert.equal((await homePromise).status, 200, '正常首页不受 retired 拦截影响');
+});
+
+test('每日好句页有唯一可见 h1', () => {
+  const html = read('www/daily/index.html');
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, '每日好句页应恰有一个 h1');
+  assert.ok(html.includes('class="daily-title"'), 'h1 使用可见标题样式');
+  assert.ok(html.includes('每日好句'));
 });
