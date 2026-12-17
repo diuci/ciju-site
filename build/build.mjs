@@ -87,7 +87,7 @@ D.categoryCounts = { xiehouyu: CATS.xiehouyu.items.length, chengyu: CATS.chengyu
 (function buildDesc() {
   const P = D.pieces;
   const CC = D.categoryCounts;
-  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 新产诗文摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
+  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 公版诗文新编摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
 })();
 
 const vueShell = await buildVueShell();
@@ -328,10 +328,10 @@ write('llms.txt', `# ${SITE.name}
 
 > ${SITE.desc}
 
-${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆。公开好词好句只保留可证公版的中国古典名句与本站新产公版诗文摘句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议；另设歇后语、成语典故、名言警句、对联库与每日好句仿写。
+${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆。公开好词好句只保留可证公版的中国古典名句与从仓内公版古诗文选编的摘句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议；另设歇后语、成语典故、名言警句、对联库与每日好句仿写。
 
 ## 数据规模
-- 公版词句：${D.pieces.length} 条（5,917 条古典公版 + 300 条新产公版摘句）
+- 公版词句：${D.pieces.length} 条（5,917 条古典公版 + 300 条公版诗文新编摘句）
 - 歇后语：${D.categoryCounts?.xiehouyu ?? 500} 条
 - 成语典故：${D.categoryCounts?.chengyu ?? 150} 个
 - 名言警句：${D.categoryCounts?.mingyan ?? 200} 条
