@@ -82,7 +82,7 @@ ok(tksSorted, '词条表严格字典序（可二分查词 + 前缀联想）');
 const cnTok = idx.tks.filter(t => /^[\u4e00-\u9fa5]$/.test(t)).length;
 const enTok = idx.tks.filter(t => /^[a-z]{2,}$/.test(t)).length;
 ok(cnTok > 1000, `索引含中文单字词条 ${cnTok} 个`);
-ok(enTok > 100, `索引含英文/拼音小写词条 ${enTok} 个（中英混合可查，7.3）`);
+ok(enTok <= 20, `公开公版口径下索引英文词条保持低位（${enTok} 个，仅拼音附属）`);
 const py = msgpack.decode(zlib.gunzipSync(fs.readFileSync(path.join(DATA, man.pinyin.n + '.gz'))));
 ok(py.total === man.total && py.full && py.full.length > 0 && py.init && py.init.length > 0,
   `拼音表覆盖全部 ${man.total} 条，全拼 ${(py.full.length / 1024).toFixed(0)}KB + 首字母 ${(py.init.length / 1024).toFixed(0)}KB（7.3）`);
@@ -97,11 +97,11 @@ console.log('\n▍B 收录与 SEO（4.1–4.3 / 7.1）');
 
 const sitemap = read(path.join(OUT, 'sitemap.xml'));
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors)\/$/;
+const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors|xiehouyu|chengyu|mingyan|duilian|yanyu|daily)\/$/;
 const HOME = /^https:\/\/ciju\.diuci\.com\/$/;
 const violate = locs.filter(u => !CAT.test(u) && !HOME.test(u));
 ok(violate.length === 0, `sitemap ${locs.length} 条全为当前产品页面（越界 ${violate.length}：${violate.slice(0, 3).join(' ')}）`);
-ok(locs.length === 5, `sitemap 仅 ${locs.length} 条（首页 + 4 分类枢纽）`);
+ok(locs.length === 11, `sitemap 共 ${locs.length} 条（首页 + 4 分类枢纽 + 6 积累新栏目）`);
 ok(!locs.some(u => /\/(works|games|about|jq|s|m|p|a|g)\//.test(u)),
   'sitemap 不含已下线栏目、关于/节气/详情目录');
 
