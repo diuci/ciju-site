@@ -8,7 +8,11 @@ const SYN = window.speechSynthesis;
 
 function miniToast(msg) {
   let el = document.querySelector('.round2-toast');
-  if (!el) { el = document.createElement('div'); el.className = 'round2-toast'; document.body.appendChild(el); }
+  if (!el) {
+    el = document.createElement('div'); el.className = 'round2-toast';
+    el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
   el.textContent = msg; el.classList.add('show');
   clearTimeout(miniToast._t);
   miniToast._t = setTimeout(() => el.classList.remove('show'), 1800);

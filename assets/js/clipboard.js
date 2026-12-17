@@ -19,6 +19,8 @@ function toast(msg) {
   if (!toastEl) {
     toastEl = document.createElement('div');
     toastEl.className = 'ciju-toast';
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
     document.body.appendChild(toastEl);
   }
   toastEl.textContent = msg;
