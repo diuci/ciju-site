@@ -96,6 +96,7 @@ function catNav(R, D) {
   <a href="${R}moods/">心情</a>
   <a href="${R}places/">地点</a>
   <a href="${R}authors/">作者</a>
+  <a href="${R}gushi/">故事馆</a>
   ${groups}
 </nav>`;
 }

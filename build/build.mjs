@@ -21,6 +21,7 @@ import { buildToday } from './today.mjs';
 import { syncCore } from './sync-core.mjs';
 import { buildVueShell, clientAssets } from './vue-shell.mjs';
 import { loadCategories, buildCategories, dailyPage } from './categories.mjs';
+import { loadGushi, buildGushi } from './gushi.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -80,14 +81,16 @@ function copyDir(src, dest) {
 
 const t0 = Date.now();
 const D = await loadAll();
-const CATS = loadCategories(process.env.CONTENT_ROOT ? path.resolve(process.env.CONTENT_ROOT) : path.join(ROOT, '..', 'chinese-language-k12'));
-D.categoryCounts = { xiehouyu: CATS.xiehouyu.items.length, chengyu: CATS.chengyu.items.length, mingyan: CATS.mingyan.items.length, duilian: CATS.duilian.items.length, yanyu: CATS.yanyu.items.length };
+const CONTENT_ROOT_DIR = process.env.CONTENT_ROOT ? path.resolve(process.env.CONTENT_ROOT) : path.join(ROOT, '..', 'chinese-language-k12');
+const CATS = loadCategories(CONTENT_ROOT_DIR);
+const GUSHI = loadGushi(CONTENT_ROOT_DIR);
+D.categoryCounts = { xiehouyu: CATS.xiehouyu.items.length, chengyu: CATS.chengyu.items.length, mingyan: CATS.mingyan.items.length, duilian: CATS.duilian.items.length, yanyu: CATS.yanyu.items.length, gushi: GUSHI.counts.stories };
 
 // 站点简介动态化：把全站数据写进 SITE.desc（随数据变化自动更新，用于首页简介/meta/JSON-LD）
 (function buildDesc() {
   const P = D.pieces;
   const CC = D.categoryCounts;
-  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 公版诗文新编摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副、谚语与惯用语 ${CC.yanyu} 条与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
+  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 公版诗文新编摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副、谚语与惯用语 ${CC.yanyu} 条与每日好句仿写；故事馆另收 ${GUSHI.counts.stories} 篇成语故事、历史典故、神话寓言与古典小说片段，配 ${GUSHI.counts.trails} 条阅读路线。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
 })();
 
 const vueShell = await buildVueShell();
@@ -96,6 +99,10 @@ setShellHtml({
   footer: await vueShell.renderFooter(),
   tabbar: await vueShell.renderTabBar()
 });
+// 故事馆页面必须在外壳 HTML（含 Vue 水合注释标记）设好之后再生成，
+// 否则 fallback 静态外壳缺少 <!--[--> 标记，客户端水合失配会把头部再挂一遍。
+const GUSHI_PAGES = buildGushi(GUSHI);
+const GUSHI_RELS = GUSHI_PAGES.map(p => p.rel);
 
 // 构建前校验：错位 id / 空场景 / 重复正文 一律告警，避免脏数据静默上线
 (function validate() {
@@ -146,7 +153,8 @@ writePage('authors', authorsIndexPage(D)); n++;
 writePage('search', searchPage(D)); n++;
 // 404 / 下线说明统一使用 diju-core 外壳，并纳入 SW 版本哈希。
 writePage('daily', dailyPage(D)); n++;
-for (const pg of buildCategories(CATS)) { write(pg.rel, pg.html); if (pg.rel.endsWith('/index.html')) n++; }
+for (const pg of buildCategories(CATS, GUSHI)) { write(pg.rel, pg.html); if (pg.rel.endsWith('/index.html')) n++; }
+for (const pg of GUSHI_PAGES) { write(pg.rel, pg.html); if (pg.rel.endsWith('/index.html')) n++; }
 write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="dc-not-found"><p class="dc-not-found-code" aria-hidden="true">404</p><h1>这句，还没收</h1><p class="dc-not-found-desc">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><form class="dc-not-found-search" action="https://diuci.com/search/" method="get" role="search"><label class="dc-sr-only" for="dcNotFoundQ">全站搜索</label><input id="dcNotFoundQ" type="search" name="q" placeholder="搜一句好词、一首诗、一个字谜…" autocomplete="off"><button class="dc-button" type="submit">全站搜索</button></form><div class="dc-not-found-links"><a class="dc-button" href="./">回积累馆首页</a><a class="dc-chip" href="scenes/">全部场景</a><a class="dc-chip" href="moods/">按心情找</a><a class="dc-chip" href="daily/">每日好句</a></div></section>` }));
 write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">积累馆现在只保留好词好句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
 
@@ -232,7 +240,7 @@ const shellBuf = Buffer.concat([
 ]);
 // 页面 HTML 也纳入 SW 版本哈希：否则只改页面（不改数据/JS/CSS）时，老用户 SW 版本号不变、
 // 浏览器不重装，cache-first 的页面会一直返回旧 HTML（作者页多次改版都踩过这个坑）。
-const PAGE_RELS = ['index.html', 'scenes/index.html', 'moods/index.html', 'places/index.html', 'authors/index.html', 'search/index.html', 'xiehouyu/index.html', 'chengyu/index.html', 'mingyan/index.html', 'duilian/index.html', 'yanyu/index.html', 'daily/index.html', '404.html', 'gone.html'];
+const PAGE_RELS = ['index.html', 'scenes/index.html', 'moods/index.html', 'places/index.html', 'authors/index.html', 'search/index.html', 'xiehouyu/index.html', 'chengyu/index.html', 'mingyan/index.html', 'duilian/index.html', 'yanyu/index.html', 'daily/index.html', '404.html', 'gone.html', ...GUSHI_RELS];
 const pageFiles = PAGE_RELS.filter(f => fs.existsSync(path.join(OUT, f)));
 const pageBuf = Buffer.concat(pageFiles.map(f => fs.readFileSync(path.join(OUT, f))));
 const APP_VER = createHash('sha256').update(DATA_VER).update(shellBuf).update(pageBuf).digest('hex').slice(0, 8);
@@ -285,7 +293,7 @@ write('.nojekyll', '');
 write('CNAME', SITE.origin.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 // Service Worker：让站点具备 App 体验（可安装、可离线、秒开）
 write('sw.js', `const APP='ciju-app-${APP_VER}';
-const SHELL=['./','./index.html','./assets/style.css','./assets/core/tokens.css','./assets/core/chrome.css','./assets/core/navigation.mjs','./assets/core/theme.mjs','./assets/vue/main.js','./assets/msgpack.min.js','./assets/manifest.webmanifest','./assets/icon.svg','./404.html','./gone.html','./scenes/','./moods/','./places/','./authors/','./search/','./xiehouyu/','./chengyu/','./mingyan/','./duilian/','./yanyu/','./daily/','./data/today.json.gz','./data/meta.json.gz','./data/geo.json.gz',${JS_MODULES.map(f => `'./assets/js/${f}'`).join(',')}];
+const SHELL=['./','./index.html','./assets/style.css','./assets/core/tokens.css','./assets/core/chrome.css','./assets/core/navigation.mjs','./assets/core/theme.mjs','./assets/vue/main.js','./assets/msgpack.min.js','./assets/manifest.webmanifest','./assets/icon.svg','./404.html','./gone.html','./scenes/','./moods/','./places/','./authors/','./search/','./xiehouyu/','./chengyu/','./mingyan/','./duilian/','./yanyu/','./daily/','./gushi/','./gushi/quanbu/','./gushi/lu/','./gushi/renwu/','./gushi/shu/','./gushi/shidai/','./data/today.json.gz','./data/meta.json.gz','./data/geo.json.gz',${JS_MODULES.map(f => `'./assets/js/${f}'`).join(',')}];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(SHELL)).then(()=>true));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==APP).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -316,10 +324,14 @@ self.addEventListener('fetch',e=>{
 });`);
 const base = SITE.origin.replace(/\/$/, '') + SITE.base;
 // sitemap 只含当前产品页面；已下线的 works/games 不收录。
-const urls = ['', 'xiehouyu/', 'chengyu/', 'mingyan/', 'duilian/', 'yanyu/', 'daily/', 'scenes/', 'moods/', 'places/', 'authors/'];
+const coreUrls = ['', 'xiehouyu/', 'chengyu/', 'mingyan/', 'duilian/', 'yanyu/', 'daily/', 'scenes/', 'moods/', 'places/', 'authors/'];
+const gushiUrls = GUSHI_RELS.filter(r => r.endsWith('/index.html')).map(r => r.replace(/index\.html$/, ''));
+const urls = [...coreUrls, ...gushiUrls];
+const storyUrlSet = new Set(GUSHI.stories.map(s => `gushi/${s.slug}/`));
+const prio = u => u === '' ? '1.0' : u.startsWith('gushi/') ? (storyUrlSet.has(u) ? '0.8' : '0.7') : '0.9';
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `<url><loc>${base}${u}</loc><changefreq>weekly</changefreq><priority>${u === '' ? '1.0' : '0.9'}</priority></url>`).join('\n')}
+${urls.map(u => `<url><loc>${base}${u}</loc><changefreq>weekly</changefreq><priority>${prio(u)}</priority></url>`).join('\n')}
 </urlset>`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /works/\nDisallow: /games/\n\nSitemap: ${base}sitemap.xml\n`);
 
@@ -328,7 +340,7 @@ write('llms.txt', `# ${SITE.name}
 
 > ${SITE.desc}
 
-${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆。公开好词好句只保留可证公版的中国古典名句与从仓内公版古诗文选编的摘句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议；另设歇后语、成语典故、名言警句、对联库、谚语与惯用语与每日好句仿写。
+${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆。公开好词好句只保留可证公版的中国古典名句与从仓内公版古诗文选编的摘句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议；另设歇后语、成语典故、名言警句、对联库、谚语与惯用语、每日好句仿写与故事馆。
 
 ## 数据规模
 - 公版词句：${D.pieces.length} 条（古典公版 + 公版诗文新编摘句）
@@ -337,6 +349,10 @@ ${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆�
 - 名言警句：${D.categoryCounts?.mingyan ?? 1000} 条
 - 对联：${D.categoryCounts?.duilian ?? 500} 副
 - 谚语与惯用语：${D.categoryCounts?.yanyu ?? 500} 条
+- 故事馆故事：${GUSHI.counts.stories} 篇（成语故事 / 历史典故 / 神话寓言 / 古典小说片段，附 ${GUSHI.counts.chengyuWords} 个库内成语、${GUSHI.counts.quizzes} 道小问答、${GUSHI.counts.relations} 条关系）
+- 故事阅读路线：${GUSHI.counts.trails} 条
+- 故事人物档案：${GUSHI.counts.figures} 位（其中 ${GUSHI.figures.filter(f => f.storyCount >= GUSHI.pageThreshold).length} 位单独成页）
+- 故事典籍档案：${GUSHI.counts.works} 部（其中 ${GUSHI.works.filter(w => w.storyCount >= GUSHI.pageThreshold).length} 部单独成页）
 - 场景：${D.scenes.length} 个，归入 ${D.groups.length} 个大类
 - 情绪标签：${D.moods.length} 种
 - 地点标签：${D.places.length} 处
@@ -362,6 +378,7 @@ ${D.groups.map(g => `- ${g.name}（${g.tag}）：${D.scenesByGroup.find(x => x.i
 - 对联库：${base}duilian/
 - 谚语与惯用语：${base}yanyu/
 - 每日好句 · 仿写小练：${base}daily/
+- 故事馆：${base}gushi/（全部故事：${base}gushi/quanbu/；阅读路线：${base}gushi/lu/；人物档案：${base}gushi/renwu/；典籍书架：${base}gushi/shu/；时代地图：${base}gushi/shidai/）
 - 今日：${base}#today
 - 随机一句：${base}#random
 - 关于本站：${base}?view=about

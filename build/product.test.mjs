@@ -95,8 +95,8 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.doesNotMatch(css, /\.q-work|\.w-card|\.wd-body|\.g-card|\.g-play/);
   assert.ok(exists('www/assets/core/chrome.css') && exists('www/assets/core/navigation.mjs'));
   const sitemap = read('www/sitemap.xml');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 11);
-  for (const p of ['/xiehouyu/', '/chengyu/', '/mingyan/', '/duilian/', '/yanyu/', '/daily/']) assert.ok(sitemap.includes(p), '站点地图应含 ' + p);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 76);
+  for (const p of ['/xiehouyu/', '/chengyu/', '/mingyan/', '/duilian/', '/yanyu/', '/daily/', '/gushi/', '/gushi/quanbu/', '/gushi/lu/', '/gushi/renwu/', '/gushi/shu/', '/gushi/shidai/', '/gushi/mao-sui-zi-jian/']) assert.ok(sitemap.includes(p), '站点地图应含 ' + p);
   assert.ok(!sitemap.includes('ciju.net') && !/works|games/.test(sitemap));
   assert.match(read('www/robots.txt'), /Disallow: \/works\//);
   assert.match(read('www/robots.txt'), /Disallow: \/games\//);
