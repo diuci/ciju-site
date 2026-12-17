@@ -101,7 +101,7 @@ const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors|xiehouyu|
 const HOME = /^https:\/\/ciju\.diuci\.com\/$/;
 const violate = locs.filter(u => !CAT.test(u) && !HOME.test(u));
 ok(violate.length === 0, `sitemap ${locs.length} 条全为当前产品页面（越界 ${violate.length}：${violate.slice(0, 3).join(' ')}）`);
-ok(locs.length === 10, `sitemap 共 ${locs.length} 条（首页 + 4 分类枢纽 + 5 积累新栏目）`);
+ok(locs.length === 11, `sitemap 共 ${locs.length} 条（首页 + 4 分类枢纽 + 6 积累新栏目）`);
 ok(!locs.some(u => /\/(works|games|about|jq|s|m|p|a|g)\//.test(u)),
   'sitemap 不含已下线栏目、关于/节气/详情目录');
 
