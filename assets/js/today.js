@@ -122,10 +122,10 @@ export async function mountToday(root = document) {
   const head = `<div class="t-head"><h2>今日 <span class="t-date">${now.getMonth() + 1}月${now.getDate()}日 · 星期${WEEK[now.getDay()]}</span></h2>`
     + `<span class="t-tag">${theme.kind || ''}·${_esc(theme.n)}</span></div>`;
   const evHtml = showEv.length
-    ? '<div class="t-sub-title">历史上的今天</div><ul class="t-events">'
-      + showEv.map((e, i) => `<li class="t-ev-link" role="button" tabindex="0" aria-pressed="false" data-ev="${i}">`
-        + `<b>${e.y}</b><span>${_esc(e.t)}</span>${e.gids.length > 0 ? '<em>可配 ' + e.gids.length + ' 句 ▸</em>' : '<em>查看 ▸</em>'}</li>`).join('')
-      + '</ul>'
+    ? '<div class="t-sub-title">历史上的今天</div><div class="t-events" role="group" aria-label="历史上的今天">'
+      + showEv.map((e, i) => `<button type="button" class="t-ev-link" aria-pressed="false" data-ev="${i}">`
+        + `<b>${e.y}</b><span>${_esc(e.t)}</span>${e.gids.length > 0 ? '<em>可配 ' + e.gids.length + ' 句 ▸</em>' : '<em>查看 ▸</em>'}</button>`).join('')
+      + '</div>'
     : '';
   const phHtml = '<div class="t-sub-title"><span data-today-label>此日此句</span><span class="t-ev-desc-inline" data-today-desc hidden></span></div>'
     + '<div class="q-list" data-today-list></div>'
@@ -162,7 +162,7 @@ export async function mountToday(root = document) {
   const nextBtn = box.querySelector('[data-today-next]');
   const backBtn = box.querySelector('[data-today-back]');
   const pageEl = box.querySelector('[data-today-page]');
-  const evEls = Array.prototype.slice.call(box.querySelectorAll('.t-events li'));
+  const evEls = Array.prototype.slice.call(box.querySelectorAll('.t-events .t-ev-link'));
   let cur = 0, mode = -1;
   const activeList = () => mode < 0 ? themeCards : (showEv[mode].cards || []);
   const paint = () => {
@@ -185,28 +185,21 @@ export async function mountToday(root = document) {
     else { const e = showEv[idx]; if (labelEl) labelEl.textContent = `为「${e.y}年·${e.t}」配的句子`; if (backBtn) backBtn.hidden = false; if (descEl) { if (e.d) { descEl.textContent = '　·　' + e.d; descEl.hidden = false; } else { descEl.hidden = true; descEl.textContent = ''; } } }
     paint();
   };
-  // 事件行同时支持鼠标点击与键盘 Enter/Space（role=button 元素原生不响应键盘）。
-  const activateEv = li => {
-    const idx = Number(li.getAttribute('data-ev'));
+  // 事件行是原生 button：鼠标点击与 Enter/Space 均由 click 统一处理。
+  const activateEv = ev => {
+    const idx = Number(ev.getAttribute('data-ev'));
     if (showEv[idx] == null) return;
     setMode(mode === idx ? -1 : idx);
     if (mode >= 0 && labelEl) labelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   box.addEventListener('click', e => {
-    const li = e.target.closest('[data-ev]');
-    if (li) { activateEv(li); return; }
+    const ev = e.target.closest('[data-ev]');
+    if (ev) { activateEv(ev); return; }
     if (e.target.closest('[data-today-back]')) { setMode(-1); return; }
     if (e.target.closest('[data-today-next]')) {
       const pages = Math.max(1, Math.ceil(activeList().length / PAGE));
       cur = (cur + 1) % pages; paint();
     }
-  });
-  box.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-    const li = e.target.closest('[data-ev]');
-    if (!li) return;
-    e.preventDefault();   // Space 默认滚动页面，这里改为触发按钮
-    activateEv(li);
   });
   setMode(-1);
 }

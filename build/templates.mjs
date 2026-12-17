@@ -63,11 +63,10 @@ ${(v2 || /data-(random|today|nearme|related|gid)\b/.test(String(hero) + String(c
       ? `<link rel="preload" href="${R}data/today.json.gz" as="fetch" crossorigin>\n<link rel="preload" href="${R}data/meta.json.gz" as="fetch" crossorigin>\n` : ''}${modules.map(m => `<link rel="modulepreload" href="${R}assets/${m.startsWith('core/') ? m : 'js/' + m}">`).join('\n')}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}</head>
 <body class="${bodyClass}">
-<a class="skip" href="#main">跳到正文</a>
 <div id="ciju-header">${localCore(shell.header, R)}</div>
 <nav class="ciju-subnav" aria-label="站内导航"><div>${subnav}</div></nav>
 ${hero}
-<main id="main" class="dc-page-in"><div id="hub-index">${content}</div>${views}<div id="detail-root" hidden></div></main>
+<main id="main-content" class="dc-page-in" tabindex="-1"><div id="hub-index">${content}</div>${views}<div id="detail-root" hidden></div></main>
 <div class="wrap">${catNav(R)}</div>
 <div id="ciju-footer">${shell.footer}</div>
 <div id="ciju-tabbar">${localCore(shell.tabbar, R)}</div>

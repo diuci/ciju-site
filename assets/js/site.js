@@ -13,6 +13,7 @@ import { mountDetail } from './detail.js';
 import { mountPerf } from './perf.js';
 import { getManifest, getShard, getIndex, getSuggest } from './datacache.js';
 import { baseHref } from './util.js';
+import { bindLearning } from '../core/progress.mjs';
 
 // Service Worker：让站点具备 App 体验（可安装、可离线、离线回退首页）。
 // 只在安全上下文（https / localhost）注册；sw.js 位于站点根（baseHref()），
@@ -63,6 +64,7 @@ function boot() {
   mountSW();
   // 纯 DOM 功能（同步、必成功）
   mountClipboard();
+  bindLearning(document, 'ciju', { recordVisit: false });
   mountTTS();
   mountNav();
   mountFilters();

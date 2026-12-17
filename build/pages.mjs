@@ -61,7 +61,7 @@ export function homePage(D) {
       <form class="hero-search" action="https://diuci.com/search/" method="get">
         <input type="search" name="q" placeholder="全站搜：古诗文、词句、字谜…" aria-label="全站搜索">
         <button type="submit">全站搜</button>
-        <button type="button" class="hs-geo" data-geo-btn title="按你所在的地方找诗句" aria-label="按地点找诗句">📍</button>
+        <button type="button" class="hs-geo" data-geo-btn title="按你所在的地方找诗句" aria-label="📍 按地点找诗句">📍</button>
       </form>
       <div class="nm-out" data-geo-out></div>
     </div>

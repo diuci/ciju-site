@@ -86,7 +86,8 @@ D.categoryCounts = { xiehouyu: CATS.xiehouyu.items.length, chengyu: CATS.chengyu
 // 站点简介动态化：把全站数据写进 SITE.desc（随数据变化自动更新，用于首页简介/meta/JSON-LD）
 (function buildDesc() {
   const P = D.pieces;
-  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 新产诗文摘句），另设歇后语 500 条、成语典故 150 个、名言警句 200 条、对联 120 副与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
+  const CC = D.categoryCounts;
+  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 新产诗文摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
 })();
 
 const vueShell = await buildVueShell();
@@ -146,7 +147,7 @@ writePage('search', searchPage(D)); n++;
 // 404 / 下线说明统一使用 diju-core 外壳，并纳入 SW 版本哈希。
 writePage('daily', dailyPage(D)); n++;
 for (const pg of buildCategories(CATS)) { write(pg.rel, pg.html); if (pg.rel.endsWith('/index.html')) n++; }
-write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这句，还没收</h1><p class="hero-sub">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><div class="hero-hot"><a href="./">回到首页</a><a href="scenes/">全部场景</a><a href="https://diuci.com/search/">全站搜索</a></div></div></section>` }));
+write('404.html', layout({ title: '没找着', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="dc-not-found"><p class="dc-not-found-code" aria-hidden="true">404</p><h1>这句，还没收</h1><p class="dc-not-found-desc">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><form class="dc-not-found-search" action="https://diuci.com/search/" method="get" role="search"><label class="dc-sr-only" for="dcNotFoundQ">全站搜索</label><input id="dcNotFoundQ" type="search" name="q" placeholder="搜一句好词、一首诗、一个字谜…" autocomplete="off"><button class="dc-button" type="submit">全站搜索</button></form><div class="dc-not-found-links"><a class="dc-button" href="./">回积累馆首页</a><a class="dc-chip" href="scenes/">全部场景</a><a class="dc-chip" href="moods/">按心情找</a><a class="dc-chip" href="daily/">每日好句</a></div></section>` }));
 write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">积累馆现在只保留好词好句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
 
 

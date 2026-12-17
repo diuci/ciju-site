@@ -28,8 +28,8 @@ const norm = s => (s || '').replace(/[\s，。、？！；：""''‘’“”（
 
 test('loadAll 数据完整性：总数与零告警', async () => {
   assert.ok(D.pieces.length >= 6000, `公开词句应 ≥ 6000（版权治理后当前 ${D.pieces.length}）`);
-  assert.equal(D.warnings.length, 2, '质量清理后仅允许空场景与偏少场景两条提醒');
-  assert.ok(D.warnings.every(w => /^(空场景|偏少场景)/.test(w)), '警告应只来自场景覆盖');
+  assert.equal(D.warnings.length, 0, '场景补短板后应零告警（每场景 ≥ 8 句）');
+  assert.ok(D.warnings.every(w => /^(空场景|偏少场景)/.test(w)), '若出现警告，应只来自场景覆盖');
 });
 
 test('维度规模：场景、心情、地点与词句引用一致', async () => {

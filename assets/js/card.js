@@ -31,6 +31,9 @@ export function renderCard(r, { R = '' } = {}) {
     if (links.length) extra.push('地点：' + links.join('、'));
   }
   const copyFull = esc(r.t + (src ? ' —— ' + src : ''));
+  const itemId = String(r._gid != null ? r._gid : (r.t || '').slice(0, 16));
+  const learnObj = JSON.stringify({ type: 'quote', id: itemId, title: String(r.t || '').slice(0, 80), url: R + (r.s && r.s.length ? 'scenes/?id=' + r.s[0] : ''), sub: src || '积累馆好句' });
+  const learnAttr = esc(learnObj);
   return `<article class="q"${r._gid != null ? ` data-gid="${r._gid}"` : ''} data-tier="${t}">`
     + `<blockquote class="q-text">${esc(r.t)}</blockquote>`
     + (r.o ? `<p class="q-o">${esc(r.o)}</p>` : '')
@@ -41,6 +44,8 @@ export function renderCard(r, { R = '' } = {}) {
     + (r.n ? `<p class="q-note"><span>怎么用</span>${esc(r.n)}</p>` : '')
     + (extra.length ? `<p class="q-extra">${extra.join(' · ')}</p>` : '')
     + `<div class="q-act"><button class="btn-copy" data-copy="${esc(r.t)}" aria-label="复制这句">复制</button>`
-    + `<button class="btn-copy alt" data-copy="${copyFull}" aria-label="复制带出处">带出处复制</button></div>`
+    + `<button class="btn-copy alt" data-copy="${copyFull}" aria-label="带出处复制">带出处复制</button>`
+    + `<button class="btn-copy alt dc-fav-btn" type="button" data-dc-fav="${learnAttr}" data-dc-fav-text aria-pressed="false">收藏</button>`
+    + `<button class="btn-copy alt dc-fav-btn" type="button" data-dc-review="${learnAttr}" data-dc-review-text aria-pressed="false">要复习</button></div>`
     + `</article>`;
 }
