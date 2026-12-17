@@ -129,9 +129,11 @@ if (unexpectedWarnings.length) issues.push(`loadAll warnings ${unexpectedWarning
 {
   const { RULES } = await import('./_scene_rules.mjs');
   let bad = 0, sample = [];
+  // 词的多义语境豁免：古诗文中「白日登山望烽火」写行军征战，并非现代登山休闲场景。
+  const NEG_CONTEXT = { '登山': /烽火|戍鼓|出征|从军|塞下|关山/ };
   for (const p of pieces) {
     for (const [kws, targets] of RULES) {
-      if (kws.some(k => p.t.includes(k))) {
+      if (kws.some(k => p.t.includes(k) && !(NEG_CONTEXT[k] && NEG_CONTEXT[k].test(p.t)))) {
         if (!(p.s || []).some(id => targets.includes(id))) {
           bad++;
           if (sample.length < 5) sample.push(p.t.slice(0, 20));
