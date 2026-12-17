@@ -9,7 +9,12 @@ const DIR = path.resolve('assets/js');
 const files = fs.readdirSync(DIR).filter(f => f.endsWith('.js'));
 const CORE_DIR = path.resolve('assets/core');
 const CORE_DIST = path.resolve('vendor/diuci-core/runtime');
-const coreFiles = fs.existsSync(CORE_DIR) ? fs.readdirSync(CORE_DIR).filter(f => f.endsWith('.mjs')) : [];
+const coreFileSet = new Set();
+for (const dir of [CORE_DIR, CORE_DIST]) {
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.mjs')) coreFileSet.add(f);
+}
+const coreFiles = [...coreFileSet];
+const coreDirOf = f => (fs.existsSync(path.join(CORE_DIR, f)) ? CORE_DIR : CORE_DIST);;
 
 // 1) 收集每文件的导出（直接 + re-export 描述）。core 运行模块由构建同步，未构建时直读 core dist 校验。
 const raw = {};
@@ -31,7 +36,7 @@ for (const f of files) {
   raw[f] = { names, re };
 }
 for (const f of coreFiles) {
-  const src = fs.readFileSync(path.join(CORE_DIR, f), 'utf8');
+  const src = fs.readFileSync(path.join(coreDirOf(f), f), 'utf8');
   const names = new Set();
   for (const m of src.matchAll(/export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/g)) names.add(m[1]);
   for (const m of src.matchAll(/export\s*\{([^}]*)\}/g)) for (const part of m[1].split(',')) {
