@@ -81,13 +81,13 @@ function copyDir(src, dest) {
 const t0 = Date.now();
 const D = await loadAll();
 const CATS = loadCategories(process.env.CONTENT_ROOT ? path.resolve(process.env.CONTENT_ROOT) : path.join(ROOT, '..', 'chinese-language-k12'));
-D.categoryCounts = { xiehouyu: CATS.xiehouyu.items.length, chengyu: CATS.chengyu.items.length, mingyan: CATS.mingyan.items.length, duilian: CATS.duilian.items.length };
+D.categoryCounts = { xiehouyu: CATS.xiehouyu.items.length, chengyu: CATS.chengyu.items.length, mingyan: CATS.mingyan.items.length, duilian: CATS.duilian.items.length, yanyu: CATS.yanyu.items.length };
 
 // 站点简介动态化：把全站数据写进 SITE.desc（随数据变化自动更新，用于首页简介/meta/JSON-LD）
 (function buildDesc() {
   const P = D.pieces;
   const CC = D.categoryCounts;
-  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 公版诗文新编摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
+  SITE.desc = `积累馆：说好句，写好文。收录 ${P.length} 条可复制公版词句（古典名句 + 公版诗文新编摘句），另设歇后语 ${CC.xiehouyu} 条、成语典故 ${CC.chengyu} 个、名言警句 ${CC.mingyan} 条、对联 ${CC.duilian} 副、谚语与惯用语 ${CC.yanyu} 条与每日好句仿写。按场景、心情、地点、作者与 24 节气查找，每句标好出处、白话译文与使用建议。`;
 })();
 
 const vueShell = await buildVueShell();
@@ -232,7 +232,7 @@ const shellBuf = Buffer.concat([
 ]);
 // 页面 HTML 也纳入 SW 版本哈希：否则只改页面（不改数据/JS/CSS）时，老用户 SW 版本号不变、
 // 浏览器不重装，cache-first 的页面会一直返回旧 HTML（作者页多次改版都踩过这个坑）。
-const PAGE_RELS = ['index.html', 'scenes/index.html', 'moods/index.html', 'places/index.html', 'authors/index.html', 'search/index.html', 'xiehouyu/index.html', 'chengyu/index.html', 'mingyan/index.html', 'duilian/index.html', 'daily/index.html', '404.html', 'gone.html'];
+const PAGE_RELS = ['index.html', 'scenes/index.html', 'moods/index.html', 'places/index.html', 'authors/index.html', 'search/index.html', 'xiehouyu/index.html', 'chengyu/index.html', 'mingyan/index.html', 'duilian/index.html', 'yanyu/index.html', 'daily/index.html', '404.html', 'gone.html'];
 const pageFiles = PAGE_RELS.filter(f => fs.existsSync(path.join(OUT, f)));
 const pageBuf = Buffer.concat(pageFiles.map(f => fs.readFileSync(path.join(OUT, f))));
 const APP_VER = createHash('sha256').update(DATA_VER).update(shellBuf).update(pageBuf).digest('hex').slice(0, 8);
@@ -285,7 +285,7 @@ write('.nojekyll', '');
 write('CNAME', SITE.origin.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 // Service Worker：让站点具备 App 体验（可安装、可离线、秒开）
 write('sw.js', `const APP='ciju-app-${APP_VER}';
-const SHELL=['./','./index.html','./assets/style.css','./assets/core/tokens.css','./assets/core/chrome.css','./assets/core/navigation.mjs','./assets/core/theme.mjs','./assets/vue/main.js','./assets/msgpack.min.js','./assets/manifest.webmanifest','./assets/icon.svg','./404.html','./gone.html','./scenes/','./moods/','./places/','./authors/','./search/','./xiehouyu/','./chengyu/','./mingyan/','./duilian/','./daily/','./data/today.json.gz','./data/meta.json.gz','./data/geo.json.gz',${JS_MODULES.map(f => `'./assets/js/${f}'`).join(',')}];
+const SHELL=['./','./index.html','./assets/style.css','./assets/core/tokens.css','./assets/core/chrome.css','./assets/core/navigation.mjs','./assets/core/theme.mjs','./assets/vue/main.js','./assets/msgpack.min.js','./assets/manifest.webmanifest','./assets/icon.svg','./404.html','./gone.html','./scenes/','./moods/','./places/','./authors/','./search/','./xiehouyu/','./chengyu/','./mingyan/','./duilian/','./yanyu/','./daily/','./data/today.json.gz','./data/meta.json.gz','./data/geo.json.gz',${JS_MODULES.map(f => `'./assets/js/${f}'`).join(',')}];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(SHELL)).then(()=>true));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==APP).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -316,7 +316,7 @@ self.addEventListener('fetch',e=>{
 });`);
 const base = SITE.origin.replace(/\/$/, '') + SITE.base;
 // sitemap 只含当前产品页面；已下线的 works/games 不收录。
-const urls = ['', 'xiehouyu/', 'chengyu/', 'mingyan/', 'duilian/', 'daily/', 'scenes/', 'moods/', 'places/', 'authors/'];
+const urls = ['', 'xiehouyu/', 'chengyu/', 'mingyan/', 'duilian/', 'yanyu/', 'daily/', 'scenes/', 'moods/', 'places/', 'authors/'];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${base}${u}</loc><changefreq>weekly</changefreq><priority>${u === '' ? '1.0' : '0.9'}</priority></url>`).join('\n')}
@@ -328,14 +328,15 @@ write('llms.txt', `# ${SITE.name}
 
 > ${SITE.desc}
 
-${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆。公开好词好句只保留可证公版的中国古典名句与从仓内公版古诗文选编的摘句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议；另设歇后语、成语典故、名言警句、对联库与每日好句仿写。
+${SITE.name} 是丢词夺理旗下按「具体处境」组织的中文积累馆。公开好词好句只保留可证公版的中国古典名句与从仓内公版古诗文选编的摘句，归置到 ${D.scenes.length} 个日常场景下，并为每一句标注适用长度、情绪与使用建议；另设歇后语、成语典故、名言警句、对联库、谚语与惯用语与每日好句仿写。
 
 ## 数据规模
-- 公版词句：${D.pieces.length} 条（5,917 条古典公版 + 300 条公版诗文新编摘句）
-- 歇后语：${D.categoryCounts?.xiehouyu ?? 500} 条
-- 成语典故：${D.categoryCounts?.chengyu ?? 150} 个
-- 名言警句：${D.categoryCounts?.mingyan ?? 200} 条
-- 对联：${D.categoryCounts?.duilian ?? 120} 副
+- 公版词句：${D.pieces.length} 条（古典公版 + 公版诗文新编摘句）
+- 歇后语：${D.categoryCounts?.xiehouyu ?? 1500} 条
+- 成语典故：${D.categoryCounts?.chengyu ?? 1000} 个
+- 名言警句：${D.categoryCounts?.mingyan ?? 1000} 条
+- 对联：${D.categoryCounts?.duilian ?? 500} 副
+- 谚语与惯用语：${D.categoryCounts?.yanyu ?? 500} 条
 - 场景：${D.scenes.length} 个，归入 ${D.groups.length} 个大类
 - 情绪标签：${D.moods.length} 种
 - 地点标签：${D.places.length} 处
@@ -359,6 +360,7 @@ ${D.groups.map(g => `- ${g.name}（${g.tag}）：${D.scenesByGroup.find(x => x.i
 - 成语典故：${base}chengyu/
 - 名言警句：${base}mingyan/
 - 对联库：${base}duilian/
+- 谚语与惯用语：${base}yanyu/
 - 每日好句 · 仿写小练：${base}daily/
 - 今日：${base}#today
 - 随机一句：${base}#random

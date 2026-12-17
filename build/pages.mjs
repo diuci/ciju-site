@@ -73,15 +73,16 @@ export function homePage(D) {
   </div>
 </section>`;
 
-  const cc = D.categoryCounts || { xiehouyu: 500, chengyu: 150, mingyan: 200, duilian: 120 };
+  const cc = D.categoryCounts || { xiehouyu: 1500, chengyu: 1000, mingyan: 1000, duilian: 500, yanyu: 500 };
   const catsBlock = `<section class="g-block cat-entries" aria-label="积累馆品类入口">
-  <h2 class="g-title"><span>四类积累，一起说好句</span><span>好词好句 · 歇后语 · 成语典故 · 名言警句</span></h2>
+  <h2 class="g-title"><span>五类积累，一起说好句</span><span>好词好句 · 歇后语 · 成语典故 · 名言警句 · 对联谚语</span></h2>
   <div class="entry-grid">
     <a class="entry-card entry-main" href="${R}scenes/"><b>好词好句</b><i>按处境找一句能用的：${D.pieces.length} 条公版可复制词句</i><em>进入 ›</em></a>
     <a class="entry-card" href="${R}xiehouyu/"><span class="ec-ico">歇</span><b>歇后语 ${cc.xiehouyu} 条</b><i>谐音 · 人物 · 生活 · 寓意</i><em>翻一翻 ›</em></a>
     <a class="entry-card" href="${R}chengyu/"><span class="ec-ico">成</span><b>成语典故 ${cc.chengyu} 个</b><i>出处原文 · 典故故事 · 例句</i><em>看典故 ›</em></a>
     <a class="entry-card" href="${R}mingyan/"><span class="ec-ico">言</span><b>名言警句 ${cc.mingyan} 条</b><i>10 大主题 · 公版原文 · 白话</i><em>抄一句 ›</em></a>
-    <a class="entry-card" href="${R}duilian/"><span class="ec-ico">联</span><b>对联库 ${cc.duilian} 副</b><i>名联 40 · 自产练习联 80</i><em>对一对 ›</em></a>
+    <a class="entry-card" href="${R}duilian/"><span class="ec-ico">联</span><b>对联库 ${cc.duilian} 副</b><i>名联与经典诗文对句</i><em>对一对 ›</em></a>
+    <a class="entry-card" href="${R}yanyu/"><span class="ec-ico">谚</span><b>谚语与惯用语 ${cc.yanyu || 500} 条</b><i>谚语 300 · 惯用语 200</i><em>学一句 ›</em></a>
     <a class="entry-card entry-daily" href="${R}daily/"><span class="ec-ico">每</span><b>每日好句 · 仿写</b><i>每天一句，照着写一句</i><em>去仿写 ›</em></a>
   </div>
 </section>`;

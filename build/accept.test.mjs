@@ -97,7 +97,7 @@ console.log('\n▍B 收录与 SEO（4.1–4.3 / 7.1）');
 
 const sitemap = read(path.join(OUT, 'sitemap.xml'));
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors|xiehouyu|chengyu|mingyan|duilian|daily)\/$/;
+const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors|xiehouyu|chengyu|mingyan|duilian|yanyu|daily)\/$/;
 const HOME = /^https:\/\/ciju\.diuci\.com\/$/;
 const violate = locs.filter(u => !CAT.test(u) && !HOME.test(u));
 ok(violate.length === 0, `sitemap ${locs.length} 条全为当前产品页面（越界 ${violate.length}：${violate.slice(0, 3).join(' ')}）`);

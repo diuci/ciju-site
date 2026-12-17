@@ -47,7 +47,7 @@ console.log('\n▍1 路由可达');
 const routes = [
   ['/', '首页'], ['/search/', '搜索跳转'],
   ['/scenes/', '场景索引'], ['/moods/', '心情索引'], ['/places/', '地点索引'], ['/authors/', '作者索引'],
-  ['/xiehouyu/', '歇后语列表'], ['/chengyu/', '成语典故列表'], ['/mingyan/', '名言警句列表'], ['/duilian/', '对联库列表'], ['/daily/', '每日好句'],
+  ['/xiehouyu/', '歇后语列表'], ['/chengyu/', '成语典故列表'], ['/mingyan/', '名言警句列表'], ['/duilian/', '对联库列表'], ['/yanyu/', '谚语与惯用语列表'], ['/daily/', '每日好句'],
   ['/xiehouyu/xy-001/', '歇后语详情'], ['/chengyu/cy-001/', '成语典故详情'], ['/mingyan/my-001/', '名言警句详情'], ['/duilian/dl-001/', '对联详情'],
   ['/?view=about', '关于(查询串)'], ['/?view=jq', '节气索引(查询串)'],
   [`/scenes/?id=${sceneId}`, '场景详情(查询串)'],
@@ -150,3 +150,4 @@ ok(jq.status === 200 && /view-jq/.test(jq.text), '节气索引可经查询串访
 console.log(`\n  通过 ${pass} / 失败 ${fail}`);
 stopServer();
 process.exit(fail ? 1 : 0);
+

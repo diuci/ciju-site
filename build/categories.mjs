@@ -13,29 +13,35 @@ export function loadCategories(contentRoot) {
     chengyu: rd('chengyu.json'),
     mingyan: rd('mingyan.json'),
     duilian: rd('duilian.json'),
+    yanyu: rd('yanyu.json'),
   };
 }
 
 const CAT_META = {
   xiehouyu: {
-    name: '歇后语', title: '歇后语 500 条', kicker: '积累馆 · 歇后语',
+    name: '歇后语', title: '歇后语 1500 条', kicker: '积累馆 · 歇后语',
     sub: '谐音、人物、生活、寓意四类民间歇后语，前句设喻，后句点题；附简注，可当口语与写作素材。',
-    icon: '歇', desc: '歇后语 500 条：谐音、人物、生活、寓意，附简注与出处，积累馆说好句栏目。',
+    icon: '歇', desc: '歇后语 1500 条：谐音、人物、生活、寓意，附简注与出处，积累馆说好句栏目。',
   },
   chengyu: {
-    name: '成语典故', title: '成语典故 150 个', kicker: '积累馆 · 成语典故',
-    sub: '150 个常用成语：公版出处原文、自述典故故事、现代用法与自造例句。',
-    icon: '成', desc: '成语典故 150 个：出处原文、典故故事、现代用法与例句，积累馆说好句栏目。',
+    name: '成语典故', title: '成语典故 1000 个', kicker: '积累馆 · 成语典故',
+    sub: '1000 个常用成语：公版出处原文、自述典故故事、现代用法与自造例句。',
+    icon: '成', desc: '成语典故 1000 个：出处原文、典故故事、现代用法与例句，积累馆说好句栏目。',
   },
   mingyan: {
-    name: '名言警句', title: '名言警句 200 条', kicker: '积累馆 · 名言警句',
-    sub: '10 大主题共 200 条公版名言，配主题分类与自述白话释义，适合摘抄与仿写。',
-    icon: '言', desc: '名言警句 200 条：10 大主题，公版原文与白话释义，积累馆说好句栏目。',
+    name: '名言警句', title: '名言警句 1000 条', kicker: '积累馆 · 名言警句',
+    sub: '10 大主题共 1000 条公版名言，配主题分类与自述白话释义，适合摘抄与仿写。',
+    icon: '言', desc: '名言警句 1000 条：10 大主题，公版原文与白话释义，积累馆说好句栏目。',
   },
   duilian: {
-    name: '对联库', title: '对联库 120 副', kicker: '积累馆 · 对联库',
-    sub: '40 副传统名联 + 80 副自产练习联，按写景、读书、励志、咏物、生活、哲理、节日分类。',
-    icon: '联', desc: '对联库 120 副：名联与自产练习联，附出处、难度与简注。',
+    name: '对联库', title: '对联库 500 副', kicker: '积累馆 · 对联库',
+    sub: '名联与经典诗文对句，按写景、读书、励志、咏物、生活、哲理、节日分类，附出处、难度与简注。',
+    icon: '联', desc: '对联库 500 副：名联与经典对句，附出处、难度与简注。',
+  },
+  yanyu: {
+    name: '谚语与惯用语', title: '谚语与惯用语 500 条', kicker: '积累馆 · 谚语与惯用语',
+    sub: '300 条公版《增广贤文》谚语 + 200 条常用惯用语，配释义、例句与来源，适合日常积累与写作。',
+    icon: '谚', desc: '谚语与惯用语 500 条：谚语 300 + 惯用语 200，释义、例句与来源齐备。',
   },
 };
 
@@ -62,6 +68,13 @@ function catCard(kind, it) {
       <i>${esc(it.source)} · ${esc(it.paraphrase)}</i>
     </a>`;
   }
+  if (kind === 'yanyu') {
+    return `<a class="cat-card" data-cat="${esc(it.kind)}" href="${esc(it.id)}/">
+      <span class="cc-tag">${esc(it.kind)} · ${esc(it.theme)}</span>
+      <b>${esc(it.text)}</b>
+      <i>${esc(it.meaning)}</i>
+    </a>`;
+  }
   return `<a class="cat-card" data-cat="${esc(it.category)}" href="${esc(it.id)}/">
     <span class="cc-tag">${esc(it.category)} · ${esc(it.difficulty)}</span>
     <b>${esc(it.upper)}</b>
@@ -74,6 +87,8 @@ function filterOptions(kind, items) {
   const vals = [];
   if (kind === 'mingyan') {
     for (const it of items) if (!vals.includes(it.theme)) vals.push(it.theme);
+  } else if (kind === 'yanyu') {
+    for (const it of items) if (!vals.includes(it.kind)) vals.push(it.kind);
   } else if (kind === 'chengyu') {
     return '';
   } else {
@@ -138,21 +153,27 @@ function renderDetail(kind, it, idx, items) {
       <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
       <section class="cd-related"><h2>接着学</h2><ul>
         <li><a href="https://k12.diuci.com/zibian/">学语文 · 字词辨析</a>：辨清形近字、多音字与易错字，成语不写错别字</li>
-        <li><a href="https://k12.diuci.com/mingju">学语文 · 名句主题</a>：按十二个主题找诗文名句，写作时和成语互相映照</li>
+        <li><a href="https://k12.diuci.com/mingju">学语文 · 名句主题</a>：按 37 个主题找诗文名句，写作时和成语互相映照</li>
         <li><a href="https://k12.diuci.com/jieqi/">学语文 · 二十四节气</a>：按四季看三候、习俗与库内诗词</li>
-        <li><a href="https://play.diuci.com/chengyu/">游戏乐园 · 成语接龙</a>：用 150 个成语典故的成语库玩一局</li>
+        <li><a href="https://play.diuci.com/chengyu/">游戏乐园 · 成语接龙</a>：用 1000 个成语典故的成语库玩一局</li>
         <li><a href="https://diuci.com/search/?q=${encodeURIComponent(it.word)}">全站搜索「${esc(it.word)}」</a>：在八个分站里找相关诗文与内容</li>
       </ul></section>`;
   } else if (kind === 'mingyan') {
     body = `<h1 class="cd-title cd-quote-h1">${esc(it.quote)}<cite>——${esc(it.source)}</cite></h1>
       <h2>主题</h2><p>${esc(it.theme)}</p>
       <h2>白话释义</h2><p>${esc(it.paraphrase)}</p>`;
+  } else if (kind === 'yanyu') {
+    body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.text)}</h1><em>${esc(it.kind)} · ${esc(it.theme)}</em></div>
+      <h2>释义</h2><p>${esc(it.meaning)}</p>
+      <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
+      <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.kind)}</dd><dt>主题</dt><dd>${esc(it.theme)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
   } else {
     body = `<h1 class="sr-only">${esc(it.upper)} ${esc(it.lower)}</h1><div class="cd-couplet"><p><span>上联</span><b>${esc(it.upper)}</b></p><p><span>下联</span><b>${esc(it.lower)}</b></p></div>
       <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>难度</dt><dd>${esc(it.difficulty)}</dd><dt>出处</dt><dd>${esc(it.source)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd></dl>`;
   }
-  const short = (x) => kind === 'chengyu' ? x.word : kind === 'xiehouyu' ? x.riddle.slice(0, 12) : kind === 'mingyan' ? x.quote.slice(0, 14) : x.upper.slice(0, 14);
-  const nav = `<nav class="cd-nav">${prev ? `<a href="../${esc(prev.id)}/" title="${esc(kind === 'chengyu' ? prev.word : kind === 'xiehouyu' ? prev.riddle : kind === 'mingyan' ? prev.quote : prev.upper)}">← ${esc(short(prev))}</a>` : '<span></span>'}${next ? `<a href="../${esc(next.id)}/" title="${esc(kind === 'chengyu' ? next.word : kind === 'xiehouyu' ? next.riddle : kind === 'mingyan' ? next.quote : next.upper)}">${esc(short(next))} →</a>` : '<span></span>'}</nav>`;
+  const label = (x) => kind === 'chengyu' ? x.word : kind === 'xiehouyu' ? x.riddle : kind === 'mingyan' ? x.quote : kind === 'yanyu' ? x.text : x.upper;
+  const short = (x) => label(x).slice(0, 14);
+  const nav = `<nav class="cd-nav">${prev ? `<a href="../${esc(prev.id)}/" title="${esc(label(prev))}">← ${esc(short(prev))}</a>` : '<span></span>'}${next ? `<a href="../${esc(next.id)}/" title="${esc(label(next))}">${esc(short(next))} →</a>` : '<span></span>'}</nav>`;
   const content = `<div class="wrap cat-detail-wrap">
     <nav class="crumb"><a href="../">${esc(meta.name)}</a> › <span>正文</span></nav>
     <article class="cat-detail" data-kind="${esc(kind)}">${body}</article>
@@ -160,15 +181,15 @@ function renderDetail(kind, it, idx, items) {
     <p class="cd-back"><a href="../">← 返回${esc(meta.name)}列表</a></p>
     <p class="cd-rights">来源与许可：${esc(it.license)} · ${esc(it.source || '本站自创')}</p>
   </div>`;
-  const title = kind === 'xiehouyu' ? `${it.riddle}——${it.answer}` : kind === 'chengyu' ? it.word : kind === 'mingyan' ? it.quote : `${it.upper} ${it.lower}`;
-  const desc = kind === 'xiehouyu' ? it.note : kind === 'chengyu' ? it.usage : kind === 'mingyan' ? it.paraphrase : it.note;
+  const title = kind === 'xiehouyu' ? `${it.riddle}——${it.answer}` : kind === 'chengyu' ? it.word : kind === 'mingyan' ? it.quote : kind === 'yanyu' ? it.text : `${it.upper} ${it.lower}`;
+  const desc = kind === 'xiehouyu' ? it.note : kind === 'chengyu' ? it.usage : kind === 'mingyan' ? it.paraphrase : kind === 'yanyu' ? it.meaning : it.note;
   const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: SITE.origin + '/' + kind + '/' + it.id + '/' };
   return layout({ depth: 2, title: title.slice(0, 46), desc: desc.slice(0, 120), canonical: kind + '/' + it.id + '/', bodyClass: 'page-cat page-cat-detail', content, jsonld });
 }
 
 export function buildCategories(cats) {
   const pages = [];
-  for (const kind of ['xiehouyu', 'chengyu', 'mingyan', 'duilian']) {
+  for (const kind of ['xiehouyu', 'chengyu', 'mingyan', 'duilian', 'yanyu']) {
     const data = cats[kind];
     pages.push({ rel: kind + '/index.html', html: renderList(kind, data) });
     data.items.forEach((it, i) => pages.push({ rel: kind + '/' + it.id + '/index.html', html: renderDetail(kind, it, i, data.items) }));

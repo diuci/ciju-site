@@ -16,6 +16,8 @@ export const NAV = [
   { href: 'xiehouyu/', label: '歇后语' },
   { href: 'chengyu/', label: '成语典故' },
   { href: 'mingyan/', label: '名言警句' },
+  { href: 'duilian/', label: '对联库' },
+  { href: 'yanyu/', label: '谚语惯用语' },
   { href: 'daily/', label: '每日好句' },
   { href: 'scenes/', label: '场景' },
   { href: 'moods/', label: '心情' },
