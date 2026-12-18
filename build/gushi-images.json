@@ -1,0 +1,44 @@
+{
+  "gushi-home": {
+    "src": "/assets/img/gushi/gushi-home.jpg",
+    "alt": "钱杜天台梦游图：山水长卷中展现梦境般的群山",
+    "caption": "清 钱杜《天台梦游图》",
+    "credit": "克利夫兰艺术博物馆藏 · CC0",
+    "ratio": 4.375
+  },
+  "trail-shishuo-shaonian": {
+    "src": "/assets/img/gushi/trail-shishuo-shaonian.jpg",
+    "alt": "夏葵婴戏图：儿童在庭院中嬉戏",
+    "caption": "明 夏葵《婴戏图》",
+    "credit": "克利夫兰艺术博物馆藏 · CC0",
+    "ratio": 1.825
+  },
+  "trail-guwen-chengyu": {
+    "src": "/assets/img/gushi/trail-guwen-chengyu.jpg",
+    "alt": "马麟坐看云起图：高士闲坐看云",
+    "caption": "宋 马麟《坐看云起图》（王维诗意）",
+    "credit": "克利夫兰艺术博物馆藏 · CC0",
+    "ratio": 1.205
+  },
+  "trail-guren-xiangxiang": {
+    "src": "/assets/img/gushi/trail-guren-xiangxiang.jpg",
+    "alt": "石锐桃花源图：青绿山水间的理想世界",
+    "caption": "明 石锐《桃花源图》",
+    "credit": "克利夫兰艺术博物馆藏 · CC0",
+    "ratio": 0.951
+  },
+  "story-chi-bi-zhi-zhan": {
+    "src": "/assets/img/gushi/story-chi-bi-zhi-zhan.jpg",
+    "alt": "清代版画中的赤壁之战场景",
+    "caption": "清 苏州版画《赤壁鏖兵》",
+    "credit": "克利夫兰艺术博物馆藏 · CC0",
+    "ratio": 0.515
+  },
+  "trail-sanguo-zhenjia": {
+    "src": "/assets/img/gushi/trail-sanguo-zhenjia.jpg",
+    "alt": "清代《三国演义》故事版画",
+    "caption": "清 苏州版画《三国演义》",
+    "credit": "克利夫兰艺术博物馆藏 · CC0",
+    "ratio": 1.325
+  }
+}

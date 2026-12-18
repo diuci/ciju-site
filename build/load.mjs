@@ -72,11 +72,25 @@ export async function loadAll() {
     home: a.home || '', desc: a.description || '', aliases: a.aliases || ''
   }]))
 
+  // 出处延伸：只挂标题、作者都能与仓内诗文精确对上的原篇（不泛推荐）
+  const poemMap = new Map()
+  const poemsFile = path.join(CONTENT_ROOT, 'data', 'poems.json')
+  if (fs.existsSync(poemsFile)) {
+    for (const p of JSON.parse(fs.readFileSync(poemsFile, 'utf8')).poems || []) {
+      if (!p.title || !p.author || !p._path) continue
+      const k = p.author + '|' + p.title
+      poemMap.set(k, poemMap.has(k) ? null : p)
+    }
+  }
+  let poemLinked = 0
+
   const pieces = (data.pieces || [])
     .slice()
     .sort((a, b) => (a.source?.row || 0) - (b.source?.row || 0))
     .map(p => {
       const author = p.author || '佚名'
+      const poem = poemMap.get(author + '|' + String(p.work || '').trim()) || null
+      if (poem) poemLinked++
       return {
         id: p.id,
         t: p.text,
@@ -88,6 +102,8 @@ export async function loadAll() {
         m: p.moods || [],
         pl: p.places || [],
         n: p.note || '',
+        warn: p.avoid || '',
+        poem: poem ? { title: poem.title, author: poem.author, url: 'https://k12.diuci.com/' + encodeURI(String(poem._path).replace(/\.md$/, '')) } : null,
         o: p.original || '',
         x: p.translation || '',
         origin: originOf({ o: p.original, d: p.era }),
@@ -97,6 +113,7 @@ export async function loadAll() {
         sceneRefs: (p.scenes || []).map(id => sceneMap[id]).filter(Boolean)
       }
     })
+  // 出处延伸是正常能力，不计入数据告警（warnings 只留给场景覆盖等问题）
 
   const authorMap = new Map()
   for (const p of pieces) {
@@ -117,7 +134,7 @@ export async function loadAll() {
   return {
     pieces, scenes, groups, moods, places, authors, authorInfo,
     sceneMap, groupMap, moodMap, placeMap, scenesByGroup,
-    bySceneMap, byMoodMap, byPlaceMap, warnings, mergedDups: 0, ROOT,
+    bySceneMap, byMoodMap, byPlaceMap, warnings, poemLinked, mergedDups: 0, ROOT,
     contentVersion: data.contentVersion, sourceFingerprint: data.sourceFingerprint
   }
 }

@@ -99,9 +99,10 @@ const sitemap = read(path.join(OUT, 'sitemap.xml'));
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 const CAT = /^https:\/\/ciju\.diuci\.com\/(scenes|moods|places|authors|xiehouyu|chengyu|mingyan|duilian|yanyu|daily)\/$/;
 const HOME = /^https:\/\/ciju\.diuci\.com\/$/;
-const violate = locs.filter(u => !CAT.test(u) && !HOME.test(u));
+const GS = /^https:\/\/ciju\.diuci\.com\/gushi\/(?:[a-z0-9-]+\/)*$/;
+const violate = locs.filter(u => !CAT.test(u) && !HOME.test(u) && !GS.test(u));
 ok(violate.length === 0, `sitemap ${locs.length} 条全为当前产品页面（越界 ${violate.length}：${violate.slice(0, 3).join(' ')}）`);
-ok(locs.length === 11, `sitemap 共 ${locs.length} 条（首页 + 4 分类枢纽 + 6 积累新栏目）`);
+ok(locs.length === 76, `sitemap 共 ${locs.length} 条（首页 + 4 分类枢纽 + 6 积累新栏目 + 故事馆 65 页）`);
 ok(!locs.some(u => /\/(works|games|about|jq|s|m|p|a|g)\//.test(u)),
   'sitemap 不含已下线栏目、关于/节气/详情目录');
 

@@ -127,7 +127,13 @@ ok(ati.status === 200 && ati.type === 'image/png', `apple-touch-icon.png 可取�
 console.log('\n▍6 SEO 物料（4.1 / 4.3）');
 const sm = await get('/sitemap.xml');
 const locs = [...sm.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-ok(sm.status === 200 && locs.length === 10, `sitemap.xml 可取，${locs.length} 条（首页 + 4 枢纽 + 5 新栏目）`);
+const countIndex = dir => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, e) => {
+  const p = path.join(dir, e.name);
+  if (e.isDirectory()) return n + countIndex(p);
+  return n + (e.name === 'index.html' ? 1 : 0);
+}, 0);
+const expectedLocs = 11 + countIndex('www/gushi');
+ok(sm.status === 200 && locs.length === expectedLocs && expectedLocs >= 130, `sitemap.xml 可取，${locs.length} 条（核心入口 + 故事馆全量）`);
 // 全部 sitemap 条目实测可访问，确认无死链
 let dead = [];
 for (const u of locs) {
@@ -150,4 +156,5 @@ ok(jq.status === 200 && /view-jq/.test(jq.text), '节气索引可经查询串访
 console.log(`\n  通过 ${pass} / 失败 ${fail}`);
 stopServer();
 process.exit(fail ? 1 : 0);
+
 

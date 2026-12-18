@@ -141,3 +141,19 @@ test('标签合并机制：重复正文的标签并入先收录条目', async ()
 test('超长正文（>120 字）应为 0', async () => {
   assert.equal(D.pieces.filter(p => (p.t || '').length > 120).length, 0);
 });
+
+test('好句「别用错」与出处延伸：数据完整、链接精确', async () => {
+  const warned = D.pieces.filter(p => p.warn && p.warn.trim());
+  assert.ok(warned.length >= 30 && warned.length <= 60, `别用错注释应在 30–60 条（当前 ${warned.length}）`);
+  const linked = D.pieces.filter(p => p.poem && p.poem.url);
+  assert.ok(linked.length >= 1000, `出处延伸应覆盖大量公版诗篇摘句（当前 ${linked.length}）`);
+  assert.equal(linked.length, D.poemLinked, 'poem 链接数与统计口径一致');
+  for (const p of linked.slice(0, 30)) {
+    assert.match(p.poem.url, /^https:\/\/k12\.diuci\.com\//);
+    assert.ok(p.poem.title && !p.poem.title.includes('.md'), '出处标题不应带 .md 后缀');
+  }
+  // 示例：「会当凌绝顶」应挂上《望岳》原篇链接并带别用错提示
+  const sample = D.pieces.find(p => p.t.includes('会当凌绝顶'));
+  assert.ok(sample && sample.warn, '高频名句应有别用错提示');
+  assert.ok(sample.poem && sample.poem.url.includes('%E6%9C%9B%E5%B2%B3'), '出处延伸应指向《望岳》原篇');
+});

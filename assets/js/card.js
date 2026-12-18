@@ -42,6 +42,8 @@ export function renderCard(r, { R = '' } = {}) {
     + (r.d ? `<span class="q-dyn">${esc(r.d)}</span>` : '')
     + `<span class="q-tier t-${t}">${tierLabel[t]}</span></div>`
     + (r.n ? `<p class="q-note"><span>怎么用</span>${esc(r.n)}</p>` : '')
+    + (r.warn ? `<p class="q-warn"><span>别用错</span>${esc(r.warn)}</p>` : '')
+    + (r.poem ? `<p class="q-ext"><span>出处延伸</span><a href="${esc(r.poem.url)}" target="_blank" rel="noopener">去学语文读原篇《${esc(r.poem.title)}》</a></p>` : '')
     + (extra.length ? `<p class="q-extra">${extra.join(' · ')}</p>` : '')
     + `<div class="q-act"><button class="btn-copy" data-copy="${esc(r.t)}" aria-label="复制这句">复制</button>`
     + `<button class="btn-copy alt" data-copy="${copyFull}" aria-label="带出处复制">带出处复制</button>`

@@ -15,13 +15,14 @@
     "check": "npm run check:core && node build/check.mjs && node build/check-imports.mjs",
     "audit": "node build/audit.mjs",
     "test": "node --test build/ciju.test.mjs build/product.test.mjs",
-    "ci": "npm run check:core && node build/audit.mjs && npm test && npm run build && npm run fronttest && npm run wtest && npm run uitest && node build/nobrotli.test.mjs && npm run accept && node build/lang.test.mjs && node build/product.test.mjs && npm run smoke && npm run productui && node build/check.mjs && node build/check-imports.mjs && node build/fingerprint.mjs",
+    "ci": "npm run check:core && node build/audit.mjs && npm test && npm run build && npm run fronttest && npm run wtest && npm run uitest && node build/nobrotli.test.mjs && npm run accept && node build/lang.test.mjs && node build/product.test.mjs && npm run smoke && npm run productui && npm run gushiui && node build/check.mjs && node build/check-imports.mjs && node build/fingerprint.mjs",
     "fronttest": "node build/records.test.mjs",
     "wtest": "node build/worker.test.mjs",
     "uitest": "node build/searchui.test.mjs",
     "accept": "node build/accept.test.mjs",
     "smoke": "node build/smoke.mjs",
-    "productui": "node build/run-ui.mjs build/product-ui.test.mjs"
+    "productui": "node build/run-ui.mjs build/product-ui.test.mjs",
+    "gushiui": "node build/gushi-ui.test.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

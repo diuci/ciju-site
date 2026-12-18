@@ -138,7 +138,32 @@ function renderList(kind, payload) {
   return layout({ depth: 1, title: meta.title, desc: meta.desc, canonical: kind + '/', bodyClass: 'page-cat', hero, content: content + script, jsonld });
 }
 
-function renderDetail(kind, it, idx, items) {
+function renderStoryLinks(it, gushi) {
+  const refs = gushi?.indices?.chengyuIndex?.[it.word];
+  if (!Array.isArray(refs) || !refs.length) return '';
+  const stories = new Map((gushi.stories || []).map(s => [s.slug, s]));
+  const items = refs.map(r => {
+    const s = stories.get(r.slug);
+    if (!s) return '';
+    const role = r.role === 'primary' ? '本篇核心成语' : '同段顺带认识';
+    let siblings = '';
+    if (r.role === 'primary') {
+      const others = (s.chengyu || []).filter(c => c.word !== it.word && c.wordId);
+      if (others.length) {
+        siblings = `<p class="cd-story-sibling">同一段故事还留下：${others.map(c => `<a href="../${esc(c.wordId)}/">${esc(c.word)}</a>`).join('')}</p>`;
+      }
+    }
+    return `<div class="cd-story-item">
+      <a class="cd-story-main" href="../../gushi/${esc(r.slug)}/"><b>读故事版：《${esc(s.title)}》</b><span>${esc(role)} · 约 ${s.readingMinutes} 分钟</span></a>
+      <p class="cd-story-hook">${esc(s.hook)}</p>
+      ${siblings}
+    </div>`;
+  }).filter(Boolean);
+  if (!items.length) return '';
+  return `<section class="cd-story-link"><h2>故事馆联动</h2>${items.join('')}</section>`;
+}
+
+function renderDetail(kind, it, idx, items, gushi) {
   const meta = CAT_META[kind];
   const prev = items[idx - 1], next = items[idx + 1];
   let body = '';
@@ -146,11 +171,13 @@ function renderDetail(kind, it, idx, items) {
     body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.riddle)}</h1><strong>—— ${esc(it.answer)}</strong></div>
       <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
   } else if (kind === 'chengyu') {
+    const storyLinks = renderStoryLinks(it, gushi);
     body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.word)}</h1><em>${esc(it.pinyin)}</em></div>
       <h2>出处原文</h2><blockquote>${esc(it.sourceQuote)}<cite>——${esc(it.source)}</cite></blockquote>
       <h2>典故故事</h2><p>${esc(it.story)}</p>
       <h2>现代用法</h2><p>${esc(it.usage)}</p>
       <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
+      ${storyLinks}
       <section class="cd-related"><h2>接着学</h2><ul>
         <li><a href="https://k12.diuci.com/zibian/">学语文 · 字词辨析</a>：辨清形近字、多音字与易错字，成语不写错别字</li>
         <li><a href="https://k12.diuci.com/mingju">学语文 · 名句主题</a>：按 37 个主题找诗文名句，写作时和成语互相映照</li>
@@ -187,12 +214,12 @@ function renderDetail(kind, it, idx, items) {
   return layout({ depth: 2, title: title.slice(0, 46), desc: desc.slice(0, 120), canonical: kind + '/' + it.id + '/', bodyClass: 'page-cat page-cat-detail', content, jsonld });
 }
 
-export function buildCategories(cats) {
+export function buildCategories(cats, gushi) {
   const pages = [];
   for (const kind of ['xiehouyu', 'chengyu', 'mingyan', 'duilian', 'yanyu']) {
     const data = cats[kind];
     pages.push({ rel: kind + '/index.html', html: renderList(kind, data) });
-    data.items.forEach((it, i) => pages.push({ rel: kind + '/' + it.id + '/index.html', html: renderDetail(kind, it, i, data.items) }));
+    data.items.forEach((it, i) => pages.push({ rel: kind + '/' + it.id + '/index.html', html: renderDetail(kind, it, i, data.items, gushi) }));
   }
   return pages;
 }

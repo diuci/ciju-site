@@ -95,8 +95,16 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.doesNotMatch(css, /\.q-work|\.w-card|\.wd-body|\.g-card|\.g-play/);
   assert.ok(exists('www/assets/core/chrome.css') && exists('www/assets/core/navigation.mjs'));
   const sitemap = read('www/sitemap.xml');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 11);
-  for (const p of ['/xiehouyu/', '/chengyu/', '/mingyan/', '/duilian/', '/yanyu/', '/daily/']) assert.ok(sitemap.includes(p), '站点地图应含 ' + p);
+  // 构建产物 sitemap = 11 个核心栏目入口 + 故事馆所有目录/index 页（详情词句页由主站 postbuild-seo 统一扩展收录）
+  const countIndex = dir => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, ent) => {
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) return n + countIndex(p);
+    return n + (ent.name === 'index.html' ? 1 : 0);
+  }, 0)
+  const expectedLocs = 11 + countIndex('www/gushi');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, expectedLocs);
+  assert.ok(expectedLocs >= 130, `故事馆与核心入口应完整进 sitemap：${expectedLocs}`);
+  for (const p of ['/xiehouyu/', '/chengyu/', '/mingyan/', '/duilian/', '/yanyu/', '/daily/', '/gushi/', '/gushi/quanbu/', '/gushi/lu/', '/gushi/renwu/', '/gushi/shu/', '/gushi/shidai/', '/gushi/mao-sui-zi-jian/']) assert.ok(sitemap.includes(p), '站点地图应含 ' + p);
   assert.ok(!sitemap.includes('ciju.net') && !/works|games/.test(sitemap));
   assert.match(read('www/robots.txt'), /Disallow: \/works\//);
   assert.match(read('www/robots.txt'), /Disallow: \/games\//);
@@ -154,3 +162,4 @@ test('每日好句页有唯一可见 h1', () => {
   assert.ok(html.includes('class="daily-title"'), 'h1 使用可见标题样式');
   assert.ok(html.includes('每日好句'));
 });
+
