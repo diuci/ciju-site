@@ -50,9 +50,10 @@ export function homePage(D) {
   const R = './';
   // 二十四节气文化数据注入（首页"今日"区块用：节气名/日期/三候/民俗/农谚/饮食）
   const jqScript = `<script>window.__JQ_DATA=${JSON.stringify(JQ.map(j => ({ id: j.id, name: j.name, date: j.date, time: j.time, folk: j.folk, proverb: j.proverb, food: j.food })))}<\/script>`;
-  // 服务端只兜底渲染常驻的常用提示词；首页加载后 app.js 会按当天日期重排（时令 + 常用）
-  // v2.1 小朋友优先（C1）：先给四季、雨雪、月亮、小动物、家人这些孩子写话最常用的 12 个场景。
-  const staples = ['chuchun', 'chengxia', 'liqiu', 'handong', 'chuxue', 'yutian', 'taiyan', 'yexing', 'chunhua', 'maogou', 'jujia', 'tongnian'];
+  // 服务端只兜底渲染常驻的常用提示词；首页加载后 app.js / today.js 会按当天时令重排（时令 + 常用）
+  // v2.1 小朋友优先（C1）：直接落到 29 个「小朋友写话」场景（kid-*），先给最常用的 12 个。
+  const staples = ['kid-spring', 'kid-snow', 'kid-moon', 'kid-flower', 'kid-pet', 'kid-family', 'kid-friend', 'kid-happy', 'kid-festival', 'kid-food', 'kid-travel', 'kid-rain'];
+  const kidMap = Object.fromEntries((D.kidScenes || []).map(k => [k.id, k]));
   const hero = `<section class="hero">
   <div class="wrap">
     <span class="hero-kicker">写春天 · 写月亮 · 写小心思</span>
@@ -67,7 +68,8 @@ export function homePage(D) {
       <div class="nm-out" data-geo-out></div>
     </div>
     <div class="hero-hot" aria-label="小朋友写话场景"><b style="align-self:center;font-family:var(--round)">小朋友写话：</b>
-      ${staples.map(id => D.sceneMap[id] ? `<a href="${R}scenes/?id=${id}">${esc(D.sceneMap[id].name)}</a>` : '').join('')}
+      ${staples.map(id => kidMap[id] ? `<a href="${R}scenes/?id=${id}">${esc(kidMap[id].chip || kidMap[id].name)}</a>` : '').join('')}
+      <a href="${R}scenes/#kid">全部 29 个 ›</a>
       <button class="hot-random" type="button" data-random>随便来一句</button>
     </div>
     <span class="hero-doodle" aria-hidden="true"></span>

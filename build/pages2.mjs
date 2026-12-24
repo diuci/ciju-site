@@ -5,16 +5,30 @@ import { SITE } from './site.config.mjs';
 const R1 = '../';
 
 /* ── 全部场景索引 ───────────────────────────── */
+const KID_GROUPS = ['写景', '写物', '写人', '写事', '心情'];
 export function scenesIndexPage(D) {
-  const desc = `${SITE.name}的全部 ${D.scenes.length} 个场景索引，按 ${D.groups.length} 大类归置，找到最像你此刻处境的那一个。`;
+  const kid = D.kidScenes || [];
+  const desc = `${SITE.name}的全部 ${D.scenes.length} 个场景索引，按 ${D.groups.length} 大类归置，另有 ${kid.length} 个「小朋友写话」场景，找到最像你此刻处境的那一个。`;
   const hero = `<section class="page-hero">
   <div class="wrap">
     <nav class="crumb"><a href="${R1}">首页</a> › <span>全部场景</span></nav>
     <h1>全部场景</h1>
-    <p class="lead">${D.groups.length} 大类，${D.scenes.length} 个具体处境。不用想文学分类，找那个最像你现在的。</p>
+    <p class="lead">小朋友先看<a href="#kid">「小朋友写话」${kid.length} 个场景</a>；往下是 ${D.groups.length} 大类、${D.scenes.length} 个具体处境。</p>
   </div>
 </section>`;
+  const kidBlock = kid.length ? `<section class="g-block kid-block" id="kid">
+    <h2 class="g-title"><span>小朋友写话</span><span>${kid.length} 个最常用的写话场景，挑一个最像你要写的</span></h2>
+    ${KID_GROUPS.map(grp => {
+      const list = kid.filter(k => k.group === grp);
+      if (!list.length) return '';
+      return `<div class="kid-group"><h3>${esc(grp)}</h3><div class="kid-grid">
+      ${list.map(k => `<a class="kid-card" href="${R1}scenes/?id=${k.id}"><b>${esc(k.chip || k.name)}</b><em>${k.count} 句</em></a>`).join('')}
+    </div></div>`;
+    }).join('')}
+  </section>` : '';
   const content = `<div class="wrap">
+    ${kidBlock}
+    <h2 class="g-title kid-adult-title" id="all"><span>大朋友场景</span><span>${D.groups.length} 大类 · ${D.scenes.length} 个具体处境</span></h2>
     ${D.scenesByGroup.map(g => `<section class="g-block">
     <h2 class="g-title"><a href="?type=g&id=${g.id}">${esc(g.name)}</a><span>${esc(g.tag)}</span></h2>
     <div class="s-grid">

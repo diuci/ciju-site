@@ -29,3 +29,21 @@ export async function loadMeta() {
   })();
   return _promise;
 }
+
+// 小朋友写话 29 个场景（C1，构建期产出 data/kid-scenes.json）：
+// 详情页 /scenes/?id=kid-* 直接按 gids 取卡；首页 chips 与兄弟链接从 list 里取名。
+let _kidPromise = null;
+let _kid = { list: [], byId: {} };
+
+export async function loadKidScenes() {
+  if (_kidPromise) return _kidPromise;
+  _kidPromise = (async () => {
+    try {
+      const j = await fetchJSON(baseHref(), 'kid-scenes.json');
+      const list = Array.isArray(j.scenes) ? j.scenes : [];
+      _kid = { list, byId: Object.fromEntries(list.map(k => [k.id, k])) };
+    } catch (e) { /* 缺失时退回普通场景，不白屏 */ }
+    return _kid;
+  })();
+  return _kidPromise;
+}

@@ -1241,3 +1241,17 @@ html[data-theme="dark"] .gs-rel-type,html[data-theme="dark"] .gs-rel-type-story,
   .gs-rel-filter-row{flex-direction:column;gap:4px}
   .gs-rel-filter-label{padding-top:0}
 }
+
+/* ── 小朋友写话 29 场景（C1）──────────────────────── */
+.kid-block{background:linear-gradient(180deg,var(--zhu-bg),transparent 70%);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;margin:2px 0 18px}
+.kid-group{margin-top:12px}
+.kid-group h3{font-family:var(--round);font-size:14px;color:var(--zhu);letter-spacing:.1em;margin:0 0 7px;font-weight:700}
+.kid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px}
+.kid-card{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:9px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line);font-family:var(--round);font-size:16px;color:var(--ink);transition:transform .16s,border-color .16s,color .16s}
+.kid-card:hover{border-color:var(--zhu);color:var(--zhu);transform:translateY(-2px)}
+.kid-card b{font-weight:700}
+.kid-card em{font-style:normal;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+.kid-adult-title{margin-top:8px}
+.kid-back{margin:0 0 10px;font-family:var(--round);font-size:15px}
+.kid-back a{color:var(--zhu)}
+@media(max-width:640px){.kid-grid{grid-template-columns:repeat(2,1fr)}}

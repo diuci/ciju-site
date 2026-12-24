@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import zlib from 'node:zlib';
 import { loadAll } from './load.mjs';
+import { KID_SCENES, matchesKidScene, kidSceneScore } from './kid-scenes.mjs';
 import { geoClientJSON } from './gazetteer.mjs';
 import { tagPieces } from './geotag.mjs';
 import { SITE } from './site.config.mjs';
@@ -133,6 +134,25 @@ if (D.mergedDups) console.log(`  重复正文已合并 ${D.mergedDups} 组（标
 // 必须在「写页面之前」赋值：卡片模板要把它烘焙成 data-gid，相关推荐/复制/朗读全靠它定位。
 // 注意：不能用 load.mjs 的 _i（增补数据是 400000+i，不等于位置下标）。
 D.pieces.forEach((p, idx) => { p.gid = idx; });
+// 小朋友写话 29 个场景（C1）：按 kid-scenes.mjs 的同一套规则在构建期把 gid 归好，
+// 供首页/场景页入口、详情页（/scenes/?id=kid-*）与主站适龄审计（tools/check-age.mjs）共用。
+// 落入成人三组（心动与情爱 / 生死与无常 / 失意与低谷）的句子一律不进小朋友场景。
+const sceneGroupById = Object.fromEntries(D.scenes.map(s => [s.id, s.g]));
+D.kidScenes = KID_SCENES.map(k => {
+  const rows = [];
+  for (const p of D.pieces) {
+    const sc = kidSceneScore(p, k, sceneGroupById);
+    if (sc > 0) rows.push([sc, p.len, p.gid]);
+  }
+  // 正文命中关键词的排最前，其次场景/心情命中；同档短句在前，孩子一眼能读完
+  rows.sort((a, b) => b[0] - a[0] || a[1] - b[1] || a[2] - b[2]);
+  const gids = rows.map(r => r[2]);
+  return {
+    id: k.id, name: k.name, chip: k.chip || k.name, group: k.group,
+    desc: `${k.chip || k.name}时用得上的好句，挑一句喜欢的，写进作文或日记里。`,
+    gids, count: gids.length
+  };
+});
 // 地名表挂到 D 上：索引/词典的关键词拼装要用它（dataplan.buildKeywords 读 D.geo）
 const geoJson = geoClientJSON();
 D.geo = geoJson;
@@ -203,6 +223,8 @@ const metaJson = {
   aslug: Object.fromEntries((D.authors || []).map(a => [a.name, a.slug]))
 };
 writeJSON('data/meta.json', metaJson);
+// 小朋友写话 29 个场景（C1）：id / name / chip / group / desc / gids；前端 /scenes/?id=kid-* 按 gid 取卡，不走搜索索引
+writeJSON('data/kid-scenes.json', { version: 1, scenes: D.kidScenes });
 const sh = buildShards(D, { write });
 const ix = buildIndex(D, { write });
 const su = buildSuggest(D, { write });

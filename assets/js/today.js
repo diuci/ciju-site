@@ -3,40 +3,41 @@
 // 实际记录由「主分片」按 gid 提供 —— 与全站单一数据源，今日板块不再有独立重复包。
 // 渲染分两段：第一段（today.json + meta 就绪）立刻出标题/事件/热词；第二段主分片到货后渐进补卡片。
 import { renderCard, setMeta } from './card.js';
-import { loadMeta } from './meta.js';
+import { loadMeta, loadKidScenes } from './meta.js';
 import { baseHref, esc as _esc } from './util.js';
 import { fetchJSON } from './hashsearch.js';
 import { getManifest, getShardRecords } from './datacache.js';
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+// 首页首屏「小朋友写话」chips 只认 29 个小朋友场景（kid-*，kid-scenes.mjs）：
+// 按日期给时令场景，节日/节气给对应场景，兜底永远是 kid-* —— 绝不回退到成人场景 id。
 const CHIP_CAL = [
-  { f: '0101', t: '0105', ids: ['kuanian', 'yanhuo', 'jijie'] },
-  { f: '0106', t: '0228', ids: ['chuxue', 'handong', 'mianhua'] },
-  { f: '0301', t: '0415', ids: ['chuchun', 'chunhua', 'jiangnan'] },
-  { f: '0416', t: '0531', ids: ['songchun', 'xianju', 'xingzou'] },
-  { f: '0520', t: '0715', ids: ['biye', 'songbie', 'tongchuang'] },
-  { f: '0615', t: '0810', ids: ['fangbang', 'dengding', 'luobang'] },
-  { f: '0601', t: '0831', ids: ['chengxia', 'tinghe', 'yutian', 'kanhai'] },
-  { f: '0815', t: '0920', ids: ['kaoyan', 'dushu', 'shaonian'] },
-  { f: '0901', t: '1031', ids: ['qiuyi', 'yeshi', 'huaiwu'] },
-  { f: '1101', t: '1219', ids: ['handong', 'jijie', 'chuxue'] },
-  { f: '1220', t: '1231', ids: ['kuanian', 'shousui', 'yanhuo'] }
+  { f: '0101', t: '0115', ids: ['kid-festival', 'kid-winter', 'kid-happy'] },
+  { f: '0116', t: '0228', ids: ['kid-festival', 'kid-snow', 'kid-winter'] },
+  { f: '0301', t: '0415', ids: ['kid-spring', 'kid-flower', 'kid-rain'] },
+  { f: '0416', t: '0531', ids: ['kid-spring', 'kid-travel', 'kid-flower'] },
+  { f: '0601', t: '0831', ids: ['kid-summer', 'kid-rain', 'kid-moon', 'kid-food'] },
+  { f: '0901', t: '1031', ids: ['kid-autumn', 'kid-school', 'kid-tree'] },
+  { f: '1101', t: '1219', ids: ['kid-winter', 'kid-snow', 'kid-tree'] },
+  { f: '1220', t: '1231', ids: ['kid-snow', 'kid-festival', 'kid-winter'] }
 ];
 const THEME_CHIPS = {
-  '元旦': ['kuanian', 'yanhuo'], '春节': ['kuanian', 'yanhuo', 'shousui'], '除夕': ['shousui', 'kuanian'],
-  '小年': ['kuanian'], '腊八': ['chihe'], '元宵节': ['yanhuo'], '龙抬头': ['chuchun'],
-  '情人节': ['biaobai', 'relian'], '七夕': ['anlian', 'biaobai', 'relian'],
-  '清明节': ['qingming', 'daonian'], '劳动节': ['jianchi'], '青年节': ['shaonian', 'chufa'],
-  '儿童节': ['tongnian'], '母亲节': ['fumu', 'xiangnian'], '父亲节': ['fumu'],
-  '世界读书日': ['dushu'], '教师节': ['dushu', 'zhiji'], '国庆节': ['lvxing', 'huaiwu'],
-  '中秋节': ['zhongqiu', 'yexing', 'sixiang'], '重阳节': ['chongyang', 'dengding'], '中元节': ['zhongyuan', 'meng'],
-  '平安夜': ['anjing'], '圣诞节': ['chuxue'], '跨年夜': ['kuanian', 'yanhuo'],
-  '立春': ['chuchun'], '雨水': ['yutian'], '惊蛰': ['chuchun'], '春分': ['chunhua'], '谷雨': ['chunhua'],
-  '立夏': ['chengxia'], '小满': ['chengxia'], '芒种': ['guyuan'], '夏至': ['chengxia', 'yexing'],
-  '小暑': ['chengxia', 'tinghe'], '大暑': ['chengxia', 'tinghe', 'yutian'],
-  '立秋': ['qiuyi', 'jijie'], '处暑': ['qiuyi'], '白露': ['qiuyi', 'yeshi'], '秋分': ['qiuyi'],
-  '寒露': ['qiuyi'], '霜降': ['qiuyi', 'mianhua'],
-  '立冬': ['handong'], '小雪': ['chuxue'], '大雪': ['chuxue', 'mianhua'], '冬至': ['handong', 'chihe']
+  '元旦': ['kid-festival', 'kid-happy'], '春节': ['kid-festival', 'kid-happy'], '除夕': ['kid-festival', 'kid-food'],
+  '小年': ['kid-festival', 'kid-food'], '腊八': ['kid-festival', 'kid-food'], '元宵节': ['kid-festival', 'kid-moon'],
+  '龙抬头': ['kid-spring'], '植树节': ['kid-spring', 'kid-flower'],
+  '情人节': ['kid-family', 'kid-friend'], '七夕': ['kid-moon', 'kid-stars', 'kid-family'],
+  '清明节': ['kid-rain', 'kid-spring'], '劳动节': ['kid-happy', 'kid-family'], '青年节': ['kid-brave', 'kid-friend'],
+  '儿童节': ['kid-happy', 'kid-friend', 'kid-school'], '母亲节': ['kid-family'], '父亲节': ['kid-family'],
+  '端午节': ['kid-festival', 'kid-rain'],
+  '世界读书日': ['kid-school'], '教师节': ['kid-teacher'], '国庆节': ['kid-travel', 'kid-happy'],
+  '中秋节': ['kid-moon', 'kid-family', 'kid-food'], '重阳节': ['kid-family', 'kid-autumn'], '中元节': ['kid-stars', 'kid-moon'],
+  '平安夜': ['kid-snow', 'kid-happy'], '圣诞节': ['kid-snow', 'kid-happy'], '跨年夜': ['kid-festival', 'kid-happy'],
+  '立春': ['kid-spring'], '雨水': ['kid-rain'], '惊蛰': ['kid-spring'], '春分': ['kid-spring', 'kid-flower'], '谷雨': ['kid-spring', 'kid-flower'],
+  '立夏': ['kid-summer'], '小满': ['kid-summer'], '芒种': ['kid-summer', 'kid-food'], '夏至': ['kid-summer', 'kid-moon'],
+  '小暑': ['kid-summer', 'kid-rain'], '大暑': ['kid-summer', 'kid-rain'],
+  '立秋': ['kid-autumn', 'kid-tree'], '处暑': ['kid-autumn'], '白露': ['kid-autumn'], '秋分': ['kid-autumn'],
+  '寒露': ['kid-autumn'], '霜降': ['kid-autumn', 'kid-tree'],
+  '立冬': ['kid-winter'], '小雪': ['kid-snow'], '大雪': ['kid-snow'], '冬至': ['kid-winter', 'kid-food']
 };
 
 function mmdd(now) {
@@ -78,8 +79,9 @@ export async function mountToday(root = document) {
 
   // 第一段：只依赖 today.json + meta（合计 ~150KB），今日板块即刻可见。
   // 两路独立（都已被首页 preload / force-cache），并行拉取，首屏标题更早出现。
-  const [meta, tj] = await Promise.all([
+  const [meta, kidData, tj] = await Promise.all([
     loadMeta().catch(() => ({})),
+    loadKidScenes().catch(() => ({ list: [], byId: {} })),
     fetchJSON(R, 'today.json').catch(e => { console.error('[today] 今日数据包加载失败', e); return null; })
   ]);
   setMeta(meta);
@@ -117,7 +119,7 @@ export async function mountToday(root = document) {
     .sort((a, b) => (b.count > 0 ? 1 : 0) - (a.count > 0 ? 1 : 0) || a.y - b.y)
     .slice(0, 4);
 
-  paintHotChips(R, meta, theme, md);
+  paintHotChips(R, meta, theme, md, kidData);
 
   const head = `<div class="t-head"><h2>今日 <span class="t-date">${now.getMonth() + 1}月${now.getDate()}日 · 星期${WEEK[now.getDay()]}</span></h2>`
     + `<span class="t-tag">${theme.kind || ''}·${_esc(theme.n)}</span></div>`;
@@ -204,22 +206,28 @@ export async function mountToday(root = document) {
   setMode(-1);
 }
 
-function paintHotChips(R, meta, theme, md) {
+function paintHotChips(R, meta, theme, md, kidData) {
   const bar = document.querySelector('.hero-hot');
   if (!bar) return;
-  const smap = meta.scenes || {};
+  const kidList = (kidData && kidData.list) || [];
+  // 数据没拿到就保留服务端兜底的小朋友圈 chips，绝不回退到成人场景
+  if (!kidList.length) return;
+  const kidMap = Object.fromEntries(kidList.map(k => [k.id, k]));
   const picked = [];
-  const push = id => { if (smap[id] && smap[id].name && picked.indexOf(id) < 0 && picked.length < 10) picked.push(id); };
+  const push = id => { if (kidMap[id] && picked.indexOf(id) < 0 && picked.length < 10) picked.push(id); };
   if (theme && THEME_CHIPS[theme.n]) THEME_CHIPS[theme.n].forEach(push);
   CHIP_CAL.forEach(r => { if (r.f <= md && md <= r.t) r.ids.forEach(push); });
-  ['jiaban', 'xiangnian', 'yigeren', 'shengri'].forEach(push);
+  ['kid-spring', 'kid-family', 'kid-pet', 'kid-happy', 'kid-moon'].forEach(push);
   if (picked.length < 3) return;
+  const chipName = id => kidMap[id].chip || kidMap[id].name;
   const badge = (theme && theme.n) ? `<span class="hot-today" data-hot-today>今日·${_esc(shortName(theme.n))}</span>` : '';
-  bar.innerHTML = badge + picked.map(id => `<a href="${R}scenes/?id=${id}">${_esc(smap[id].name)}</a>`).join('')
+  bar.innerHTML = '<b style="align-self:center;font-family:var(--round)">小朋友写话：</b>'
+    + badge + picked.map(id => `<a href="${R}scenes/?id=${id}">${_esc(chipName(id))}</a>`).join('')
+    + `<a href="${R}scenes/#kid">全部 29 个 ›</a>`
     + '<button class="hot-random" type="button" data-random>随便来一句</button>';
   const q = document.querySelector('.hero-search input[name="q"]');
   if (q) {
     const prefix = (theme && theme.n) ? '今日' + shortName(theme.n) + '，' : '';
-    q.placeholder = prefix + '你现在是什么处境？' + picked.slice(0, 4).map(id => shortName(smap[id].name)).join('、') + '…';
+    q.placeholder = prefix + '今天想写什么？' + picked.slice(0, 4).map(chipName).join('、') + '…';
   }
 }

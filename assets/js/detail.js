@@ -7,7 +7,7 @@
 //
 // 复用 records（分面倒排取 gid）+ card（渲染）+ meta（name/desc），不引入新的数据通道。
 import { initRecords, cardsForFilter, getCards } from './records.js';
-import { loadMeta } from './meta.js';
+import { loadMeta, loadKidScenes } from './meta.js';
 import { renderCard, setMeta } from './card.js';
 import { baseHref, esc } from './util.js';
 
@@ -83,7 +83,14 @@ function showDetail(cfg, id) {
   if (!root) return;
   initRecords(R).then(async () => {
     const meta = await loadMeta(); setMeta(meta);
-    let entry = (meta[cfg.nameKey] || {})[id];
+    // 小朋友写话场景（C1）：/scenes/?id=kid-* 走构建期归好的 gid 列表，不经过成人场景分面
+    let kid = null;
+    if (cfg.kind === 'scene' && /^kid-/.test(id)) {
+      const kd = await loadKidScenes();
+      kid = kd.byId[id] || null;
+      if (kid) meta.kidScenes = kd.list;
+    }
+    let entry = kid ? { name: kid.name, desc: kid.desc, g: kid.group } : (meta[cfg.nameKey] || {})[id];
     let facetId = id;
     if (!entry) {
       for (const [candidateId, candidate] of Object.entries(meta[cfg.nameKey] || {})) {
@@ -102,17 +109,17 @@ function showDetail(cfg, id) {
       if (info && !entry._info) entry._info = info;
     }
     const f = detailFiltersFromURL();
-    const gids = await cardsForFilter({ [cfg.facet]: facetId, ...toFilterQuery(f) });
+    const gids = kid ? kid.gids : await cardsForFilter({ [cfg.facet]: facetId, ...toFilterQuery(f) });
     const recs = await getCards(gids.slice(0, PAGE));
     hideChrome(root);
-    root.innerHTML = detailHTML(cfg, entry, gids, recs, R, meta, f);
+    root.innerHTML = detailHTML(cfg, entry, gids, recs, R, meta, f, kid);
     document.title = `${entry.name} - 积累馆`;
     bindDetailList(root, cfg.facet, facetId);
     LIST = { root, gids, shown: Math.min(PAGE, gids.length), R };
   }).catch(e => console.error('[detail]', e));
 }
 
-function detailHero(cfg, entry, R, extra) {
+function detailHero(cfg, entry, R, extra, crumbMid) {
   // 作者页：朝代并入标题行（苏轼 + 「宋」小标签），不再让朝代单独占一行；
   // 其余分类保留原 lead（描述/标签/年代）。作者无 desc 时不出 lead 行。
   // 民间类型（佛经/古诗十九首/谚语/歌词…）：标题前加「民间」标识，不显示朝代。
@@ -126,8 +133,9 @@ function detailHero(cfg, entry, R, extra) {
   // 阶段 D：作者档案补充行（生卒年 · 字号 · 籍贯）
   const info = isAuthor && !isFolk ? (entry._info || null) : null;
   const infoLine = info ? `<p class="a-info">${[info.years, info.zi, info.home].filter(Boolean).map(esc).join(' · ')}</p>` : '';
+  const mid = crumbMid || { href: `${R}${cfg.plural}/`, label: secTitle };
   return `<section class="page-hero"><div class="wrap">
-    <nav class="crumb"><a href="${R}">首页</a> › <a href="${R}${cfg.plural}/">${secTitle}</a> › <span>${esc(folkName)}</span></nav>
+    <nav class="crumb"><a href="${R}">首页</a> › <a href="${mid.href}">${esc(mid.label)}</a> › <span>${esc(folkName)}</span></nav>
     <h1>${h1}${dyn ? `<small>${esc(dyn)}</small>` : ''}</h1>
     ${infoLine}
     ${desc ? `<p class="lead">${esc(desc)}</p>` : ''}
@@ -135,7 +143,12 @@ function detailHero(cfg, entry, R, extra) {
   </div></section>`;
 }
 
-function detailHTML(cfg, entry, gids, recs, R, meta, f) {
+function detailHTML(cfg, entry, gids, recs, R, meta, f, kid) {
+  if (kid) {
+    const extra = `<p class="kid-back"><a href="${R}scenes/#kid">← 全部 29 个小朋友写话场景</a></p>`;
+    return detailHero(cfg, entry, R, extra, { href: `${R}scenes/#kid`, label: '小朋友写话' })
+      + `<div class="wrap"><div data-dlist>${detailCardsHTML(recs, R, gids.length)}</div>${siblingHTML(cfg, entry, R, meta, kid)}</div>`;
+  }
   return detailHero(cfg, entry, R)
     + `<div class="wrap">${filterBarHTML(f)}<div data-dlist>${detailCardsHTML(recs, R, gids.length)}</div>${siblingHTML(cfg, entry, R, meta)}</div>`;
 }
@@ -242,9 +255,13 @@ function bindDetailList(root, facet, id) {
 }
 
 // 「换一个」：同大类其它场景 / 同心情地点 / 同作者朝代 / 其它大类
-function siblingHTML(cfg, entry, R, meta) {
+function siblingHTML(cfg, entry, R, meta, kid) {
   let items = [];
-  if (cfg.kind === 'scene') {
+  if (kid) {
+    items = (meta.kidScenes || [])
+      .filter(k => k.group === kid.group && k.id !== kid.id)
+      .map(k => ({ name: k.name, url: `${R}scenes/?id=${k.id}` }));
+  } else if (cfg.kind === 'scene') {
     items = Object.entries(meta.scenes || {})
       .filter(([, v]) => v.g === entry.g && v.name !== entry.name)
       .map(([sid, v]) => ({ name: v.name, url: `${R}scenes/?id=${sid}` }));
@@ -265,7 +282,8 @@ function siblingHTML(cfg, entry, R, meta) {
   }
   if (!items.length) return '';
   const alsoTitle = (cfg.kind === 'author' && entry.folk) ? '民间类型' : cfg.title;
-  return `<section class="also"><h2>换个${alsoTitle}</h2>
+  const alsoHead = kid ? `同是「${esc(kid.group)}」，换一个看看` : `换个${alsoTitle}`;
+  return `<section class="also"><h2>${alsoHead}</h2>
     <div class="also-list">${items.map(it => `<a href="${it.url}">${esc(it.name)}</a>`).join('')}</div></section>`;
 }
 
