@@ -51,12 +51,13 @@ export function homePage(D) {
   // 二十四节气文化数据注入（首页"今日"区块用：节气名/日期/三候/民俗/农谚/饮食）
   const jqScript = `<script>window.__JQ_DATA=${JSON.stringify(JQ.map(j => ({ id: j.id, name: j.name, date: j.date, time: j.time, folk: j.folk, proverb: j.proverb, food: j.food })))}<\/script>`;
   // 服务端只兜底渲染常驻的常用提示词；首页加载后 app.js 会按当天日期重排（时令 + 常用）
-  const staples = ['jiaban', 'xiangnian', 'yigeren', 'shengri'];
+  // v2 小朋友优先：先给四季与放风筝这类孩子熟悉的场景，其他场景按组继续往下排。
+  const staples = ['chuchun', 'chengxia', 'fengzheng', 'chuxue'];
   const hero = `<section class="hero">
   <div class="wrap">
-    <span class="hero-kicker">读一读 · 找一找 · 用一用</span>
-    <h1>此刻，说句好的</h1>
-    <p class="hero-sub">那些说不出口的时刻，这里有现成的一句。</p>
+    <span class="hero-kicker">写春天 · 写月亮 · 写小心思</span>
+    <h1>想说的话，这儿有一句</h1>
+    <p class="hero-sub">写春天、写月亮、写妈妈、写小狗——按你心里的那一刻，找一句现成的。</p>
     <div class="hero-search-wrap" data-nearme>
       <form class="hero-search" action="https://diuci.com/search/" method="get">
         <input type="search" name="q" placeholder="全站搜：古诗文、词句、字谜…" aria-label="全站搜索">
@@ -75,7 +76,7 @@ export function homePage(D) {
 
   const cc = D.categoryCounts || { xiehouyu: 1500, chengyu: 1000, mingyan: 1000, duilian: 500, yanyu: 500 };
   const catsBlock = `<section class="g-block cat-entries" aria-label="积累馆品类入口">
-  <h2 class="g-title"><span>五类积累，一起说好句</span><span>好词好句 · 歇后语 · 成语典故 · 故事馆 · 名言警句 · 对联谚语</span></h2>
+  <h2 class="g-title"><span>好句、故事和游戏，这儿都有</span><span>好词好句 · 歇后语 · 成语典故 · 故事馆 · 名言警句 · 对联谚语</span></h2>
   <div class="entry-grid">
     <a class="entry-card entry-main" href="${R}scenes/"><b>好词好句</b><i>按处境找一句能用的：${D.pieces.length} 条公版可复制词句</i><em>进入 ›</em></a>
     <a class="entry-card" href="${R}xiehouyu/"><span class="ec-ico">歇</span><b>歇后语 ${cc.xiehouyu} 条</b><i>谐音 · 人物 · 生活 · 寓意</i><em>翻一翻 ›</em></a>

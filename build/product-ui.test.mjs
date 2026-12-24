@@ -52,7 +52,7 @@ try {
   ok(!(await page.locator('body').innerText()).includes('月冕') && !(await page.locator('body').innerText()).includes('大作战'), '月冕和大作战不进入导航');
   ok(await page.locator('.ciju-subnav').count() === 1, '站内栏目作为二级导航');
   ok(await page.locator('[data-lang-toggle]').count() === 0 && await page.locator('html').getAttribute('lang') === 'zh-CN', '旧繁体偏好不生效，界面统一简体');
-  ok((await page.locator('h1').textContent()).includes('此刻，说句好的'), '简体文案未转换');
+  ok((await page.locator('h1').textContent()).includes('想说的话，这儿有一句'), '简体文案未转换');
   await page.waitForFunction(() => { const el = document.querySelector('[data-today]'); return el && !el.hidden && el.textContent.trim(); }, null, { timeout: 30000 });
   ok((await page.locator('[data-today]').innerText()).includes('历史上的今天'), '首页今日与历史上的今天保留');
   await page.locator('[data-random]').first().click();
@@ -66,7 +66,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   ok(await page.locator('.dc-tabbar').isVisible(), '移动端全局底栏显示');
   ok(await page.locator('.dc-tab').count() === 5, '移动底栏为五格');
-  ok((await page.locator('.dc-tab.on .tx').textContent()).trim() === '攒', '本站底栏高亮攒');
+  ok((await page.locator('.dc-tab.on .tx').textContent()).trim() === '好句', '本站底栏高亮好句');
   const tabHrefs = await page.locator('.dc-tab').evaluateAll(els => els.map(e => e.href));
   ok(!tabHrefs.some(href => href.includes('ciju.diuci.com/games')), '积累馆底栏不包含已下线游戏路由');
 
