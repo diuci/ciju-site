@@ -19,10 +19,11 @@ export function setCatGroups(D) { CAT_GROUPS = (D && D.groups ? D.groups : []).m
 const siteHref = (R, href) => href.startsWith('/') ? href : R + href;
 const localCore = (html, R) => html.replaceAll('https://ciju.diuci.com/', R);
 
-export function layout({ depth = 0, title, desc, canonical, bodyClass = '', jsonld = null, content, hero = '', runtime = '', views = '', noindex = false }) {
+export function layout({ depth = 0, title, desc, canonical, bodyClass = '', jsonld = null, content, hero = '', runtime = '', views = '', noindex = false, docTitle = '' }) {
   const R = rel(depth);
   const v2 = runtime === 'v2';
-  const fullTitle = depth === 0 ? `${SITE.name} · ${SITE.tagline}` : `${title} - ${SITE.name}`;
+  // docTitle：少数独立页（如 404）需要完整的自定义标题，不走「首页品牌名 / 标题 - 站名」拼接。
+  const fullTitle = docTitle || (depth === 0 ? `${SITE.name} · ${SITE.tagline}` : `${title} - ${SITE.name}`);
   const d = desc || SITE.desc;
   const url = SITE.origin.replace(/\/$/, '') + SITE.base + (canonical || '');
   const subnav = NAV.map(n => `<a href="${esc(siteHref(R, n.href))}">${esc(n.label)}</a>`).join('');
