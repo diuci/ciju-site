@@ -166,14 +166,15 @@ function renderStoryLinks(it, gushi) {
 function renderDetail(kind, it, idx, items, gushi) {
   const meta = CAT_META[kind];
   const prev = items[idx - 1], next = items[idx + 1];
-  let body = '';
+  const kicker = `<span class="dc-kicker">${esc(meta.kicker)}</span>`;
+  let head = '', body = '';
   if (kind === 'xiehouyu') {
-    body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.riddle)}</h1><strong>—— ${esc(it.answer)}</strong></div>
-      <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
+    head = `${kicker}<h1 class="cd-title">${esc(it.riddle)}</h1><p class="cd-sub"><strong>—— ${esc(it.answer)}</strong></p>`;
+    body = `<dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
   } else if (kind === 'chengyu') {
     const storyLinks = renderStoryLinks(it, gushi);
-    body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.word)}</h1><em>${esc(it.pinyin)}</em></div>
-      <h2>出处原文</h2><blockquote>${esc(it.sourceQuote)}<cite>——${esc(it.source)}</cite></blockquote>
+    head = `${kicker}<h1 class="cd-title">${esc(it.word)}</h1><p class="cd-pinyin"><em>${esc(it.pinyin)}</em></p>`;
+    body = `<h2>出处原文</h2><blockquote class="dc-quote">${esc(it.sourceQuote)}<cite>——${esc(it.source)}</cite></blockquote>
       <h2>典故故事</h2><p>${esc(it.story)}</p>
       <h2>现代用法</h2><p>${esc(it.usage)}</p>
       <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
@@ -186,24 +187,28 @@ function renderDetail(kind, it, idx, items, gushi) {
         <li><a href="https://diuci.com/search/?q=${encodeURIComponent(it.word)}">全站搜索「${esc(it.word)}」</a>：在八个分站里找相关诗文与内容</li>
       </ul></section>`;
   } else if (kind === 'mingyan') {
-    body = `<h1 class="cd-title cd-quote-h1">${esc(it.quote)}<cite>——${esc(it.source)}</cite></h1>
-      <h2>主题</h2><p>${esc(it.theme)}</p>
+    head = `${kicker}<h1 class="cd-title cd-quote-h1">${esc(it.quote)}<cite>——${esc(it.source)}</cite></h1>`;
+    body = `<h2>主题</h2><p>${esc(it.theme)}</p>
       <h2>白话释义</h2><p>${esc(it.paraphrase)}</p>`;
   } else if (kind === 'yanyu') {
-    body = `<div class="cd-lead"><h1 class="cd-title">${esc(it.text)}</h1><em>${esc(it.kind)} · ${esc(it.theme)}</em></div>
-      <h2>释义</h2><p>${esc(it.meaning)}</p>
+    head = `${kicker}<h1 class="cd-title">${esc(it.text)}</h1><p class="cd-pinyin"><em>${esc(it.kind)} · ${esc(it.theme)}</em></p>`;
+    body = `<h2>释义</h2><p>${esc(it.meaning)}</p>
       <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
       <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.kind)}</dd><dt>主题</dt><dd>${esc(it.theme)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
   } else {
-    body = `<h1 class="sr-only">${esc(it.upper)} ${esc(it.lower)}</h1><div class="cd-couplet"><p><span>上联</span><b>${esc(it.upper)}</b></p><p><span>下联</span><b>${esc(it.lower)}</b></p></div>
+    head = `${kicker}<h1 class="sr-only">${esc(it.upper)} ${esc(it.lower)}</h1>`;
+    body = `<div class="cd-couplet"><p><span>上联</span><b>${esc(it.upper)}</b></p><p><span>下联</span><b>${esc(it.lower)}</b></p></div>
       <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>难度</dt><dd>${esc(it.difficulty)}</dd><dt>出处</dt><dd>${esc(it.source)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd></dl>`;
   }
   const label = (x) => kind === 'chengyu' ? x.word : kind === 'xiehouyu' ? x.riddle : kind === 'mingyan' ? x.quote : kind === 'yanyu' ? x.text : x.upper;
   const short = (x) => label(x).slice(0, 14);
-  const nav = `<nav class="cd-nav">${prev ? `<a href="../${esc(prev.id)}/" title="${esc(label(prev))}">← ${esc(short(prev))}</a>` : '<span></span>'}${next ? `<a href="../${esc(next.id)}/" title="${esc(label(next))}">${esc(short(next))} →</a>` : '<span></span>'}</nav>`;
+  const nav = `<nav class="cd-nav" aria-label="上一篇与下一篇">${prev ? `<a href="../${esc(prev.id)}/" title="${esc(label(prev))}">← ${esc(short(prev))}</a>` : '<span></span>'}${next ? `<a href="../${esc(next.id)}/" title="${esc(label(next))}">${esc(short(next))} →</a>` : '<span></span>'}</nav>`;
   const content = `<div class="wrap cat-detail-wrap">
-    <nav class="crumb"><a href="../">${esc(meta.name)}</a> › <span>正文</span></nav>
-    <article class="cat-detail" data-kind="${esc(kind)}">${body}</article>
+    <nav class="crumb" aria-label="面包屑"><a href="../">${esc(meta.name)}</a> <span aria-hidden="true">›</span> <span>正文</span></nav>
+    <article class="cat-detail dc-prose" data-kind="${esc(kind)}">
+      <header class="dc-content-head cd-head">${head}</header>
+      <div class="cd-body">${body}</div>
+    </article>
     ${nav}
     <p class="cd-back"><a href="../">← 返回${esc(meta.name)}列表</a></p>
     <p class="cd-rights">来源与许可：${esc(it.license)} · ${esc(it.source || '本站自创')}</p>
@@ -213,7 +218,6 @@ function renderDetail(kind, it, idx, items, gushi) {
   const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: SITE.origin + '/' + kind + '/' + it.id + '/' };
   return layout({ depth: 2, title: title.slice(0, 46), desc: desc.slice(0, 120), canonical: kind + '/' + it.id + '/', bodyClass: 'page-cat page-cat-detail', content, jsonld });
 }
-
 export function buildCategories(cats, gushi) {
   const pages = [];
   for (const kind of ['xiehouyu', 'chengyu', 'mingyan', 'duilian', 'yanyu']) {
@@ -230,8 +234,12 @@ export function dailyPage(D) {
   }));
   const safeJSON = JSON.stringify(pub).replace(/</g, '\\u003c');
   const content = `<div class="wrap daily-wrap">
+    <header class="daily-head">
+      <span class="dc-kicker">积累馆 · 每日好句</span>
+      <h1 class="daily-title">今天的好句</h1>
+      <p class="daily-sub">每天一句公版好句：先读一遍，再照着句式写一句自己的。</p>
+    </header>
     <section class="daily-card" data-daily>
-      <h1 class="daily-title">每日好句 · 说好句</h1>
       <blockquote id="daily-quote">正在取今日好句…</blockquote>
       <p id="daily-src" class="daily-src"></p>
       <p id="daily-note" class="daily-note"></p>
@@ -241,7 +249,7 @@ export function dailyPage(D) {
         <button type="button" id="daily-clear-local" class="ghost">清空本地小练</button>
       </div>
     </section>
-    <section class="daily-practice">
+    <section class="daily-practice dc-prose">
       <h2>仿写小练</h2>
       <p class="daily-prompt">照着今日好句的句式，写一句属于你的话。内容只保存在本机浏览器。</p>
       <textarea id="daily-input" rows="4" placeholder="写下你的仿写…" aria-label="仿写输入框"></textarea>

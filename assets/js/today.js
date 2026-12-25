@@ -227,7 +227,7 @@ function paintHotChips(R, meta, theme, md, kidData) {
     + '<button class="hot-random" type="button" data-random>随便来一句</button>';
   const q = document.querySelector('.hero-search input[name="q"]');
   if (q) {
-    const prefix = (theme && theme.n) ? '今日' + shortName(theme.n) + '，' : '';
-    q.placeholder = prefix + '今天想写什么？' + picked.slice(0, 4).map(chipName).join('、') + '…';
+    // 占位文案要短：原来拼 8 个场景名，在 1280 下被搜索按钮截断一截（第三轮 UI 审计）。
+    q.placeholder = (theme && theme.n) ? '今日' + shortName(theme.n) + ' · 搜好句、好词、故事…' : '搜好句、好词、故事…';
   }
 }

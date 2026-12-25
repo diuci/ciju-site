@@ -1255,3 +1255,54 @@ html[data-theme="dark"] .gs-rel-type,html[data-theme="dark"] .gs-rel-type-story,
 .kid-back{margin:0 0 10px;font-family:var(--round);font-size:15px}
 .kid-back a{color:var(--zhu)}
 @media(max-width:640px){.kid-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ================================================================
+   v2.2（2026-12-25，第三轮 UI 归一）
+   五类详情页（歇后语/成语典故/名言警句/对联库/谚语）改用统一
+   「胶囊徽标 + .dc-content-head 头部卡 + 正文卡 + .dc-prose 小节标题」；
+   每日好句补页头与 44px 圆钮。
+   ================================================================ */
+.cat-detail-wrap{max-width:800px}
+.cat-detail{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.cat-detail .cd-head{max-width:none;margin:0 0 16px}
+.cat-detail .cd-head .cd-title{margin:0!important;font-size:clamp(32px,3.8vw,48px)!important;line-height:1.22;letter-spacing:.02em}
+.cat-detail .cd-head .cd-quote-h1{margin:0!important;padding:0;border:0;background:none;border-radius:0;font-size:clamp(26px,2.9vw,36px)!important;line-height:1.45}
+.cat-detail .cd-head .cd-quote-h1 cite{margin-top:10px;font-family:var(--sans);font-size:15px;color:var(--ink-3)}
+.cd-head .cd-pinyin{margin:0;font-size:16px;letter-spacing:.06em;color:var(--zhu)}
+.cd-head .cd-pinyin em{font-style:normal}
+.cd-head .cd-sub{margin:0}
+.cd-head .cd-sub strong{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--zhu)}
+.cd-body{background:var(--card);border:1px solid var(--line);border-radius:var(--dc-card-radius,24px);padding:24px 26px;box-shadow:var(--shadow-sm)}
+.cd-body > h2:first-child{margin-top:0!important}
+.cd-body p{font-size:17px;line-height:1.85}
+.cat-detail .cd-body blockquote.dc-quote{font-size:18px;line-height:1.9;padding:16px 20px;margin:12px 0 6px}
+.cat-detail .dc-quote cite{font-family:var(--sans);font-size:14px;color:var(--ink-3)}
+.cd-body .cd-example{padding:14px 18px;border-radius:16px;background:var(--zhu-bg);font-family:var(--serif);font-size:19px!important;line-height:1.85}
+.cd-body .cd-meta{font-size:15px}
+.cd-body .cd-couplet b{font-size:23px}
+.cd-body .cd-couplet span{font-size:13px;border-radius:999px;padding:2px 10px}
+.cd-body .cd-related ul{padding-left:1.2em}
+.cd-body .cd-related li{margin:8px 0;font-size:16px}
+.cd-nav{font-size:15px;margin:18px 0 10px}
+.cd-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none}
+.cd-nav a:hover{border-color:var(--zhu);color:var(--zhu)}
+.cd-back a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:none}
+.cd-rights{font-size:13px}
+/* 每日好句 */
+.daily-wrap{max-width:800px}
+.daily-head{display:grid;gap:10px;margin:0 0 16px}
+.daily-head .daily-title{margin:0;font-size:clamp(32px,3.8vw,48px);line-height:1.2}
+.daily-sub{margin:0;font-size:16.5px;color:var(--ink-soft);line-height:1.7}
+.daily-card{border-radius:var(--dc-card-radius,24px);padding:28px 26px}
+.daily-card blockquote{font-size:clamp(22px,3.2vw,30px);line-height:1.7;margin:6px auto 10px}
+.daily-src{font-size:15px}
+.daily-note{font-size:15.5px}
+.daily-actions{gap:10px;margin-top:18px}
+.daily-actions button{min-height:44px;padding:0 20px;font-size:15.5px;font-family:var(--round);border-radius:999px}
+.daily-practice{border-radius:var(--dc-card-radius,24px);padding:26px}
+.daily-practice h3{margin:22px 0 10px;font-family:var(--round);font-size:19px;font-weight:400}
+.daily-prompt{font-size:14.5px}
+#daily-input{font-size:16px;min-height:110px;border-radius:16px;padding:12px 14px}
+.daily-list li{padding:12px 14px;border-radius:14px;font-size:15px}
+.daily-list li button{min-width:36px;min-height:36px}
+@media (max-width:640px){.cd-body,.daily-card,.daily-practice{padding:18px 16px}}
