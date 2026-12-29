@@ -175,8 +175,9 @@ writePage('search', searchPage(D)); n++;
 writePage('daily', dailyPage(D)); n++;
 for (const pg of buildCategories(CATS, GUSHI)) { write(pg.rel, pg.html); if (pg.rel.endsWith('/index.html')) n++; }
 for (const pg of GUSHI_PAGES) { write(pg.rel, pg.html); if (pg.rel.endsWith('/index.html')) n++; }
-write('404.html', layout({ title: '没找着', docTitle: '这页还没收好 | 积累馆 · 丢词夺理', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="dc-not-found"><p class="dc-not-found-code" aria-hidden="true">404</p><h1>这句，还没收</h1><p class="dc-not-found-desc">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><form class="dc-not-found-search" action="https://diuci.com/search/" method="get" role="search"><label class="dc-sr-only" for="dcNotFoundQ">全站搜索</label><input id="dcNotFoundQ" type="search" name="q" placeholder="搜一句好词、一首诗、一个字谜…" autocomplete="off"><button class="dc-button" type="submit">全站搜索</button></form><div class="dc-not-found-links"><a class="dc-button" href="./">回积累馆首页</a><a class="dc-chip" href="scenes/">全部场景</a><a class="dc-chip" href="moods/">按心情找</a><a class="dc-chip" href="daily/">每日好句</a></div></section>` }));
-write('gone.html', layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">积累馆现在只保留好词好句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="./">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="scenes/">按场景找</a></div></div></section>` }));
+const rootAbs = s => String(s).replace(/\b(href|src)="\.\//g, '$1="/');
+write('404.html', rootAbs(layout({ title: '没找着', docTitle: '这页还没收好 | 积累馆 · 丢词夺理', canonical: '404.html', noindex: true, bodyClass: 'page-home', content: `<section class="dc-not-found"><p class="dc-not-found-code" aria-hidden="true">404</p><h1>这句，还没收</h1><p class="dc-not-found-desc">你要找的那一句，本站暂时没有。不如换个处境翻翻，或者去全站里慢慢找。</p><form class="dc-not-found-search" action="https://diuci.com/search/" method="get" role="search"><label class="dc-sr-only" for="dcNotFoundQ">全站搜索</label><input id="dcNotFoundQ" type="search" name="q" placeholder="搜一句好词、一首诗、一个字谜…" autocomplete="off"><button class="dc-button" type="submit">全站搜索</button></form><div class="dc-not-found-links"><a class="dc-button" href="/">回积累馆首页</a><a class="dc-chip" href="/scenes/">全部场景</a><a class="dc-chip" href="/moods/">按心情找</a><a class="dc-chip" href="/daily/">每日好句</a></div></section>` })));
+write('gone.html', rootAbs(layout({ title: '栏目已下线', canonical: 'gone.html', noindex: true, bodyClass: 'page-home', content: `<section class="hero"><div class="wrap"><h1>这个栏目已下线</h1><p class="hero-sub">积累馆现在只保留好词好句检索、今日、随机与相关推荐。作品原文库和诗词游戏不再提供。</p><div class="hero-hot"><a href="/">回到首页</a><a href="https://diuci.com/search/">全站搜索</a><a href="/scenes/">按场景找</a></div></div></section>` })));
 
 
 // 静态资源 + ../diuci-core 统一外壳（构建时同步，源文件不复制进仓库 assets）。
@@ -334,7 +335,7 @@ self.addEventListener('fetch',e=>{
   if(req.mode==='navigate'){
     e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{
       if(r&&r.ok){const cp=r.clone();caches.open(APP).then(c=>c.put(req,cp));}
-      return r&&r.ok?r:indexPage();
+      return r;
     }).catch(()=>offlinePage())));
     return;
   }
