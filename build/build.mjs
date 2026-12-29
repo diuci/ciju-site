@@ -335,7 +335,7 @@ self.addEventListener('fetch',e=>{
   if(req.mode==='navigate'){
     e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{
       if(r&&r.ok){const cp=r.clone();caches.open(APP).then(c=>c.put(req,cp));}
-      return r;
+      return r&&r.ok?r:indexPage();
     }).catch(()=>offlinePage())));
     return;
   }
