@@ -144,7 +144,7 @@ for (const u of locs) {
 ok(dead.length === 0, `sitemap 全部 ${locs.length} 条 200（死链 ${dead.join(',') || '无'}）`);
 const rb = await get('/robots.txt');
 ok(rb.status === 200 && /Sitemap:/i.test(rb.text), 'robots.txt 可取且声明 sitemap');
-ok(!locs.some(u => /works|games/.test(u)), 'sitemap 不含已下线栏目');
+ok(!locs.some(u => /^\/(?:works|games)\//.test(new URL(u).pathname)), 'sitemap 不含已下线栏目');
 const scenes = await get('/scenes/');
 ok(/href="[^"]*\?id=/.test(scenes.text), '分类枢纽页以查询串入口呈现详情（4.2）');
 ok(/class="cat-nav"/.test(scenes.text), '分类页含全分类互链（4.2）');
