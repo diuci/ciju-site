@@ -90,7 +90,9 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.match(home, /<span class="tx">好句<\/span>/);
   assert.equal((home.match(/class="dc-nav-links"/g) || []).length, 1);
   for (const label of ['首页', '学语文', '积累馆', '画甲骨', '猜字谜', '汉兜', '连词成句', '游戏乐园']) assert.ok(home.includes(label));
-  assert.ok(!home.includes('月冕') && !home.includes('大作战'));
+  // 旧站内「汉字大作战」必须彻底移除；「月冕」可作为统一导航里的独立站外链出现，不再放进站内游戏路由
+  assert.ok(!home.includes('大作战'));
+  assert.doesNotMatch(home, /href="[^"]*\/(games\/lost-moon|moon\/)/);
   const css = read('www/assets/style.css');
   assert.doesNotMatch(css, /\.q-work|\.w-card|\.wd-body|\.g-card|\.g-play/);
   assert.ok(exists('www/assets/core/chrome.css') && exists('www/assets/core/navigation.mjs'));
