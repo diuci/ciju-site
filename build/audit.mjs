@@ -24,11 +24,12 @@ const norm = s => (s || '').replace(/[\s，。！？；：、,\.!?;:'"“”‘�
 
 // 2. 字段缺失
 {
-  const noN = pieces.filter(p => !p.n).length;
+  const noN = pieces.filter(p => !p.n && !p.x).length;
   const noS = pieces.filter(p => !p.s || !p.s.length).length;
   const noA = pieces.filter(p => !p.a).length;
   const noX = pieces.filter(p => !p.x).length;
-  if (noN) issues.push(`缺「怎么用」${noN} 条`);
+  if (noN) issues.push(`既无「怎么用」也无白话 ${noN} 条`);
+  info.push(`仅缺「怎么用」(有白话替代): ${pieces.filter(p => !p.n && p.x).length}`);
   if (noS) issues.push(`无有效场景 ${noS} 条`);
   if (noA) issues.push(`缺作者 ${noA} 条`);
   if (STRICT && noX) issues.push(`缺白话 ${noX} 条`);
