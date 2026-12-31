@@ -8,40 +8,55 @@ import { SITE } from './site.config.mjs';
 
 export function loadCategories(contentRoot) {
   const rd = f => JSON.parse(fs.readFileSync(path.join(contentRoot, 'data', f), 'utf8'));
+  const cy = rd('chengyu.json');
+  // 只公开审校合格的成语；低质/待重写条目保留在真源中供内部复核，不在页面与搜索中露面
+  cy.items = (cy.items || []).filter(it => !it.status || it.status === 'published');
+  cy.count = cy.items.length;
+  // 谚语与名言同样只公开“释义完整”的审校条目；缺释义的留档待补，不在页面和搜索里裸露空字段
+  const yy = rd('yanyu.json');
+  yy.items = (yy.items || []).filter(it => !it.status || it.status === 'published');
+  yy.count = yy.items.length;
+  const my = rd('mingyan.json');
+  my.items = (my.items || []).filter(it => !it.status || it.status === 'published');
+  my.count = my.items.length;
+  // 歇后语：不适龄、粗俗或底本残缺的条目在真源中留档，不在列表、详情与搜索中露面
+  const xh = rd('xiehouyu.json');
+  xh.items = (xh.items || []).filter(it => !it.status || it.status === 'published');
+  xh.count = xh.items.length;
   return {
-    xiehouyu: rd('xiehouyu.json'),
-    chengyu: rd('chengyu.json'),
-    mingyan: rd('mingyan.json'),
+    xiehouyu: xh,
+    chengyu: cy,
+    mingyan: my,
     duilian: rd('duilian.json'),
-    yanyu: rd('yanyu.json'),
+    yanyu: yy,
   };
 }
 
 const CAT_META = {
   xiehouyu: {
-    name: '歇后语', title: '歇后语 1500 条', kicker: '积累馆 · 歇后语',
-    sub: '谐音、人物、生活、寓意四类民间歇后语，前句设喻，后句点题；附简注，可当口语与写作素材。',
-    icon: '歇', desc: '歇后语 1500 条：谐音、人物、生活、寓意，附简注与出处，积累馆说好句栏目。',
+    name: '歇后语', title: '歇后语', kicker: '积累馆 · 歇后语',
+    sub: '谐音、人物、生活、寓意四类民间歇后语，前句设喻，后句点题；已核条目附逐条简注与出处，不用通用套话凑数。',
+    icon: '歇', desc: '歇后语：谐音、人物、生活、寓意四类，精选条目附逐条简注与出处，积累馆说好句栏目。',
   },
   chengyu: {
-    name: '成语典故', title: '成语典故 1000 个', kicker: '积累馆 · 成语典故',
-    sub: '1000 个常用成语：公版出处原文、自述典故故事、现代用法与自造例句。',
-    icon: '成', desc: '成语典故 1000 个：出处原文、典故故事、现代用法与例句，积累馆说好句栏目。',
+    name: '成语典故', title: '成语典故', kicker: '积累馆 · 成语典故',
+    sub: '精选审校后的常用成语：公版出处原文、自撰典故故事、现代用法与例句，并和故事馆的人物、事件、典籍双向互链。',
+    icon: '成', desc: '精选成语典故：出处原文、典故故事、现代用法与例句，串起历史人物、事件与典籍。',
   },
   mingyan: {
-    name: '名言警句', title: '名言警句 1000 条', kicker: '积累馆 · 名言警句',
-    sub: '10 大主题共 1000 条公版名言，配主题分类与自述白话释义，适合摘抄与仿写。',
-    icon: '言', desc: '名言警句 1000 条：10 大主题，公版原文与白话释义，积累馆说好句栏目。',
+    name: '名言警句', title: '名言警句', kicker: '积累馆 · 名言警句',
+    sub: '经审校的公版诗文名句，按主题分类；每条都配白话释义。',
+    icon: '言', desc: '名言警句：公版诗文原文、出处与逐条白话释义，积累馆说好句栏目。',
   },
   duilian: {
-    name: '对联库', title: '对联库 500 副', kicker: '积累馆 · 对联库',
-    sub: '名联与经典诗文对句，按写景、读书、励志、咏物、生活、哲理、节日分类，附出处、难度与简注。',
-    icon: '联', desc: '对联库 500 副：名联与经典对句，附出处、难度与简注。',
+    name: '对联库', title: '对联库', kicker: '积累馆 · 对联库',
+    sub: '精选名联与本站原创对联，按写景、读书、励志、咏物、生活、哲理、节日分类，每副附出处、难度与逐副简注。',
+    icon: '联', desc: '精选名联与原创对联：按主题分类，附出处、难度与逐副简注。',
   },
   yanyu: {
-    name: '谚语与惯用语', title: '谚语与惯用语 500 条', kicker: '积累馆 · 谚语与惯用语',
-    sub: '300 条公版《增广贤文》谚语 + 200 条常用惯用语，配释义、例句与来源，适合日常积累与写作。',
-    icon: '谚', desc: '谚语与惯用语 500 条：谚语 300 + 惯用语 200，释义、例句与来源齐备。',
+    name: '谚语与惯用语', title: '谚语与惯用语', kicker: '积累馆 · 谚语与惯用语',
+    sub: '经审校的公版《增广贤文》谚语和常用惯用语；每条都配白话释义，惯用语另配自然例句。',
+    icon: '谚', desc: '谚语与惯用语：精选公版谚语与常用惯用语，逐条释义与自然例句。',
   },
 };
 
@@ -51,7 +66,7 @@ function catCard(kind, it) {
       <span class="cc-tag">${esc(it.category)}</span>
       <b>${esc(it.riddle)}</b>
       <strong>—— ${esc(it.answer)}</strong>
-      <i>${esc(it.note)}</i>
+      ${it.note ? `<i>${esc(it.note)}</i>` : ''}
     </a>`;
   }
   if (kind === 'chengyu') {
@@ -65,14 +80,14 @@ function catCard(kind, it) {
     return `<a class="cat-card" data-cat="${esc(it.theme)}" href="${esc(it.id)}/">
       <span class="cc-tag">${esc(it.theme)}</span>
       <b>${esc(it.quote)}</b>
-      <i>${esc(it.source)} · ${esc(it.paraphrase)}</i>
+      <i>${esc(it.source)}${it.paraphrase ? ' · ' + esc(it.paraphrase) : ''}</i>
     </a>`;
   }
   if (kind === 'yanyu') {
     return `<a class="cat-card" data-cat="${esc(it.kind)}" href="${esc(it.id)}/">
       <span class="cc-tag">${esc(it.kind)} · ${esc(it.theme)}</span>
       <b>${esc(it.text)}</b>
-      <i>${esc(it.meaning)}</i>
+      ${it.meaning ? `<i>${esc(it.meaning)}</i>` : ''}
     </a>`;
   }
   return `<a class="cat-card" data-cat="${esc(it.category)}" href="${esc(it.id)}/">
@@ -98,8 +113,29 @@ function filterOptions(kind, items) {
 }
 
 function renderList(kind, payload) {
-  const meta = CAT_META[kind];
   const items = payload.items;
+  const base = CAT_META[kind];
+  const meta = kind === 'xiehouyu' ? {
+    ...base,
+    title: `歇后语 ${items.length} 条`,
+    sub: `${items.length} 条适合中小学读者的民间歇后语，按谐音、人物、生活、寓意分类；前句设喻、后句点题，已核条目附逐条简注与出处。`,
+    desc: `歇后语 ${items.length} 条：谐音、人物、生活、寓意四类，精选条目附逐条简注与出处。`,
+  } : kind === 'chengyu' ? {
+    ...base,
+    title: `成语典故 ${items.length} 个`,
+    sub: `${items.length} 个审校合格的常用成语：先读公版出处和典故故事，再顺着人物、历史事件、典籍与故事馆里的完整故事继续读。`,
+    desc: `成语典故 ${items.length} 个：出处原文、典故故事、现代用法与例句，并串起历史人物、事件、典籍与完整故事。`,
+  } : kind === 'mingyan' ? {
+    ...base,
+    title: `名言警句 ${items.length} 条`,
+    sub: `${items.length} 条经审校的公版诗文名句，按主题归好类；每条都配白话释义，只陈列读得懂、用得上的句子。`,
+    desc: `名言警句 ${items.length} 条：公版诗文原文、出处与逐条白话释义，按主题分类。`,
+  } : kind === 'yanyu' ? {
+    ...base,
+    title: `谚语与惯用语 ${items.length} 条`,
+    sub: `${items.length} 条经审校的公版谚语和常用惯用语：精选谚语附白话释义，惯用语配释义与自然例句，每条都读得懂。`,
+    desc: `谚语与惯用语 ${items.length} 条：精选公版谚语 + 常用惯用语，逐条释义与自然例句。`,
+  } : base;
   const filters = filterOptions(kind, items);
   const hero = `<section class="hero cat-hero"><div class="wrap">
     <span class="hero-kicker">${esc(meta.kicker)}</span>
@@ -163,6 +199,40 @@ function renderStoryLinks(it, gushi) {
   return `<section class="cd-story-link"><h2>故事馆联动</h2>${items.join('')}</section>`;
 }
 
+function renderChengyuLinks(it, gushi) {
+  if (!gushi) return '';
+  const works = gushi.works || [], figs = gushi.figures || [], evs = gushi.events || [];
+  const work = it.workId ? works.find(w => w.id === it.workId) : null;
+  const figures = (it.figureIds || []).map(id => figs.find(f => f.id === id)).filter(Boolean);
+  const events = evs.filter(ev => (ev.idiomWords || []).includes(it.word));
+  const related = [];
+  const seen = new Set([it.id]);
+  const push = (x, why) => { if (x && !seen.has(x.id) && related.length < 8) { seen.add(x.id); related.push({ x, why }); } };
+  // 人工核定的相关成语：既看本条的声明，也看别条对它的反向声明
+  for (const r of it.relatedIdioms || []) {
+    const x = (gushi.publishedIdioms || {})[r.id];
+    if (x) push(x, r.why);
+  }
+  for (const x of Object.values(gushi.publishedIdioms || {})) {
+    const rev = (x.relatedIdioms || []).find(r => r.id === it.id);
+    if (rev) push(x, rev.why);
+  }
+  for (const x of Object.values(gushi.publishedIdioms || {})) {
+    if (x.wordId) continue;
+    let why = '';
+    if (it.workId && x.workId === it.workId) why = '同出《' + (work ? work.title : '同一部书') + '》';
+    else if (events.length && evs.some(ev => (ev.idiomWords || []).includes(x.word) && events.some(e => e.id === ev.id))) why = '同在一个事件里';
+    else if ((it.figureIds || []).some(fid => (x.figureIds || []).includes(fid))) why = '和同一个人物有关';
+    if (why) push(x, why);
+  }
+  const blocks = [];
+  if (events.length) blocks.push(`<h2>相关历史事件</h2><div class="cd-chip-row">${events.map(ev => `<a class="cd-chip" href="../../gushi/shijian/${esc(ev.id)}/"><b>${esc(ev.title)}</b><span>${esc(ev.era)} · ${esc(ev.summary)}</span></a>`).join('')}</div>`);
+  if (figures.length) blocks.push(`<h2>典故里的人物</h2><div class="cd-chip-row">${figures.map(f => `<a class="cd-chip" href="../../gushi/renwu/${esc(f.id)}/"><b>${esc(f.name)}</b><span>${esc(f.era)} · ${esc(f.oneLine)}</span></a>`).join('')}</div>`);
+  if (work) blocks.push(`<h2>出处典籍</h2><div class="cd-chip-row"><a class="cd-chip" href="../../gushi/shu/${esc(work.id)}/"><b>《${esc(work.title)}》</b><span>${esc(work.author)} · ${esc(work.era)} · ${esc(work.oneLine)}</span></a></div>`);
+  if (related.length) blocks.push(`<h2>顺着典故继续读</h2><div class="cd-chip-row">${related.map(r => `<a class="cd-chip" href="../${esc(r.x.id)}/"><b>${esc(r.x.word)}</b><span>${esc(r.why)}</span></a>`).join('')}</div>`);
+  return blocks.length ? `<section class="cd-story-link cd-chengyu-web"><h2>把成语放回故事里</h2>${blocks.join('')}</section>` : '';
+}
+
 function renderDetail(kind, it, idx, items, gushi) {
   const meta = CAT_META[kind];
   const prev = items[idx - 1], next = items[idx + 1];
@@ -170,30 +240,31 @@ function renderDetail(kind, it, idx, items, gushi) {
   let head = '', body = '';
   if (kind === 'xiehouyu') {
     head = `${kicker}<h1 class="cd-title">${esc(it.riddle)}</h1><p class="cd-sub"><strong>—— ${esc(it.answer)}</strong></p>`;
-    body = `<dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd><dt>简注</dt><dd>${esc(it.note)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
+    body = `<dl class="cd-meta"><dt>类别</dt><dd>${esc(it.category)}</dd>${it.note ? `<dt>简注</dt><dd>${esc(it.note)}</dd>` : ''}<dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
   } else if (kind === 'chengyu') {
     const storyLinks = renderStoryLinks(it, gushi);
     head = `${kicker}<h1 class="cd-title">${esc(it.word)}</h1><p class="cd-pinyin"><em>${esc(it.pinyin)}</em></p>`;
     body = `<h2>出处原文</h2><blockquote class="dc-quote">${esc(it.sourceQuote)}<cite>——${esc(it.source)}</cite></blockquote>
-      <h2>典故故事</h2><p>${esc(it.story)}</p>
+      <h2>${it.storyType === 'non_narrative' ? '词语出处' : '典故故事'}</h2><p>${esc(it.story)}</p>
       <h2>现代用法</h2><p>${esc(it.usage)}</p>
       <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
       ${storyLinks}
+      ${renderChengyuLinks(it, gushi)}
       <section class="cd-related"><h2>接着学</h2><ul>
         <li><a href="https://k12.diuci.com/zibian/">学语文 · 字词辨析</a>：辨清形近字、多音字与易错字，成语不写错别字</li>
         <li><a href="https://k12.diuci.com/mingju">学语文 · 名句主题</a>：按 37 个主题找诗文名句，写作时和成语互相映照</li>
         <li><a href="https://k12.diuci.com/jieqi/">学语文 · 二十四节气</a>：按四季看三候、习俗与库内诗词</li>
-        <li><a href="https://play.diuci.com/chengyu/">游戏乐园 · 成语接龙</a>：用 1000 个成语典故的成语库玩一局</li>
+        <li><a href="https://play.diuci.com/chengyu/">游戏乐园 · 成语接龙</a>：换一种方式玩一局成语接龙</li>
         <li><a href="https://diuci.com/search/?q=${encodeURIComponent(it.word)}">全站搜索「${esc(it.word)}」</a>：在八个分站里找相关诗文与内容</li>
       </ul></section>`;
   } else if (kind === 'mingyan') {
     head = `${kicker}<h1 class="cd-title cd-quote-h1">${esc(it.quote)}<cite>——${esc(it.source)}</cite></h1>`;
-    body = `<h2>主题</h2><p>${esc(it.theme)}</p>
-      <h2>白话释义</h2><p>${esc(it.paraphrase)}</p>`;
+    body = `<h2>主题</h2><p>${esc(it.theme)}</p>${it.paraphrase ? `
+      <h2>白话释义</h2><p>${esc(it.paraphrase)}</p>` : ''}`;
   } else if (kind === 'yanyu') {
     head = `${kicker}<h1 class="cd-title">${esc(it.text)}</h1><p class="cd-pinyin"><em>${esc(it.kind)} · ${esc(it.theme)}</em></p>`;
-    body = `<h2>释义</h2><p>${esc(it.meaning)}</p>
-      <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>
+    body = `${it.meaning ? `<h2>释义</h2><p>${esc(it.meaning)}</p>` : ''}${it.example ? `
+      <h2>例句</h2><p class="cd-example">${esc(it.example)}</p>` : ''}
       <dl class="cd-meta"><dt>类别</dt><dd>${esc(it.kind)}</dd><dt>主题</dt><dd>${esc(it.theme)}</dd><dt>来源</dt><dd>${esc(it.source)}</dd></dl>`;
   } else {
     head = `${kicker}<h1 class="sr-only">${esc(it.upper)} ${esc(it.lower)}</h1>`;
@@ -214,7 +285,7 @@ function renderDetail(kind, it, idx, items, gushi) {
     <p class="cd-rights">来源与许可：${esc(it.license)} · ${esc(it.source || '本站自创')}</p>
   </div>`;
   const title = kind === 'xiehouyu' ? `${it.riddle}——${it.answer}` : kind === 'chengyu' ? it.word : kind === 'mingyan' ? it.quote : kind === 'yanyu' ? it.text : `${it.upper} ${it.lower}`;
-  const desc = kind === 'xiehouyu' ? it.note : kind === 'chengyu' ? it.usage : kind === 'mingyan' ? it.paraphrase : kind === 'yanyu' ? it.meaning : it.note;
+  const desc = kind === 'xiehouyu' ? (it.note || `${it.riddle}——${it.answer}（${it.category}）`) : kind === 'chengyu' ? it.usage : kind === 'mingyan' ? (it.paraphrase || `${it.quote}——${it.source}`) : kind === 'yanyu' ? (it.meaning || `${it.text}（${it.kind}）`) : it.note;
   const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: SITE.origin + '/' + kind + '/' + it.id + '/' };
   return layout({ depth: 2, title: title.slice(0, 46), desc: desc.slice(0, 120), canonical: kind + '/' + it.id + '/', bodyClass: 'page-cat page-cat-detail', content, jsonld });
 }

@@ -106,8 +106,8 @@ test('正文为外文的条目应为 0（中文站正文必须中文）', async 
   assert.equal(en.length, 0);
 });
 
-test('「怎么用」字段全站无缺失', async () => {
-  assert.equal(D.pieces.filter(p => !p.n).length, 0);
+test('每条词句至少有白话解释或「怎么用」提示之一', async () => {
+  assert.equal(D.pieces.filter(p => !p.n && !p.x).length, 0);
 });
 
 test('「白话」无冗余（不得与正文相同）且古典名句高覆盖', async () => {

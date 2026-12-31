@@ -829,6 +829,23 @@ body{font-size:16px;line-height:1.7}
 .gs-kind-card b{font-family:var(--serif);font-size:16px;color:var(--ink)}
 .gs-kind-card i{font-style:normal;font-size:13px;line-height:1.7;color:var(--ink-3);flex:1}
 .gs-kind-card em{font-style:normal;font-size:13px;color:var(--zhu)}
+.gs-zone-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gs-zone-card{display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;background:linear-gradient(160deg,var(--card),var(--wash-2));border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-sm);transition:transform .15s,border-color .15s}
+.gs-zone-card:hover{transform:translateY(-2px);border-color:var(--zhu)}
+.gs-zone-kicker{align-self:flex-start;font-size:13px;color:var(--zhu);background:var(--zhu-bg);border-radius:999px;padding:1px 10px}
+.gs-zone-card b{font-family:var(--serif);font-size:20px;color:var(--ink)}
+.gs-zone-card i{font-style:normal;font-size:13px;line-height:1.75;color:var(--ink-2);flex:1}
+.gs-zone-card em{font-style:normal;font-size:13px;color:var(--zhu)}
+.gs-zone-tag{display:inline-flex;align-items:center;font-size:13px;line-height:1.5;padding:1px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.gs-zone-mainline{color:#8a4b2f;background:#f7e7dc;border-color:#e8c8b5}
+.gs-zone-traditional{color:#5f6b2f;background:#eef1dc;border-color:#d7ddb6}
+.gs-zone-world{color:#3d5f86;background:#e3edf7;border-color:#c3d6ea}
+.gs-zone-cross{color:var(--ink-2);background:var(--wash-2);border-color:var(--line)}
+:root[data-theme="dark"] .gs-zone-mainline{color:#e7b094;background:#3a241b;border-color:#5b382a}
+:root[data-theme="dark"] .gs-zone-traditional{color:#c6d38c;background:#2a301d;border-color:#414a2a}
+:root[data-theme="dark"] .gs-zone-world{color:#9cc0e6;background:#1d2c3c;border-color:#2f4660}
+.gs-zone-refs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gs-zone-refs h3{font-family:var(--serif);font-size:16px;margin:0 0 8px;color:var(--ink)}
 .gs-theme-cloud{display:flex;flex-wrap:wrap;gap:7px}
 .gs-theme-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink-2);transition:border-color .15s,color .15s}
 .gs-theme-chip:hover{border-color:var(--zhu);color:var(--zhu)}
@@ -968,7 +985,8 @@ a.gs-figure:hover{transform:translateY(-2px);border-color:var(--zhu)}
 .cd-story-sibling{font-size:13px!important;color:var(--ink-3)!important;margin:4px 0 0!important}
 .cd-story-sibling a{color:var(--zhu);text-decoration:underline;text-underline-offset:2px;margin-right:4px}
 @media(max-width:860px){
-  .gs-kind-grid,.gs-story-grid,.gs-story-grid-3,.gs-figure-grid,.gs-rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gs-kind-grid,.gs-story-grid,.gs-story-grid-3,.gs-figure-grid,.gs-rec-grid,.gs-zone-refs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gs-zone-grid{grid-template-columns:1fr}
   .gs-trail-grid{grid-template-columns:1fr}
   .gs-era{grid-template-columns:1fr;gap:8px}
   .gs-hero{padding:26px 0 18px}
@@ -977,7 +995,7 @@ a.gs-figure:hover{transform:translateY(-2px);border-color:var(--zhu)}
   .gs-card{padding:17px 18px}
 }
 @media(max-width:560px){
-  .gs-kind-grid,.gs-story-grid,.gs-story-grid-2,.gs-story-grid-3,.gs-figure-grid,.gs-rec-grid{grid-template-columns:1fr}
+  .gs-kind-grid,.gs-story-grid,.gs-story-grid-2,.gs-story-grid-3,.gs-figure-grid,.gs-rec-grid,.gs-zone-grid,.gs-zone-refs{grid-template-columns:1fr}
   .gs-story{padding:16px 15px;border-radius:15px}
   .gs-scene p{font-size:16px;line-height:1.95;text-align:left}
   .gs-card{padding:15px 14px;border-radius:14px}
@@ -1071,6 +1089,15 @@ a.gs-figure:hover{transform:translateY(-2px);border-color:var(--zhu)}
 @keyframes gsGlossHit{0%{background:var(--zhu-bg);border-color:var(--zhu)}100%{background:var(--card)}}
 .gs-chat-list{margin:8px 0 0;padding-left:22px}
 .gs-chat-list li{font-size:15px;line-height:1.9;margin:0 0 8px;color:var(--ink)}
+.gs-key-list{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}
+.gs-key-list li{font-size:14.5px;line-height:1.8;color:var(--ink)}
+.gs-key-list li a,.gs-key-list li>span{display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
+.gs-key-list li a:hover{border-color:var(--zhu);background:var(--zhu-bg)}
+.gs-key-list b{font-family:var(--serif);font-size:16px;color:var(--zhu)}
+.gs-key-list span{font-size:14px;line-height:1.75;color:var(--ink-2)}
+.gs-event-neighbors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.gs-event-neighbors .gs-rec{height:100%}
+@media(max-width:760px){.gs-event-neighbors{grid-template-columns:1fr}}
 .gs-trail-topics{margin-top:18px}
 .gs-trail-topic-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:0;margin:8px 0 4px}
 .gs-trail-topic-list li a{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--zhu-bg);text-decoration:none;color:var(--ink);min-height:44px}
@@ -1306,3 +1333,36 @@ html[data-theme="dark"] .gs-rel-type,html[data-theme="dark"] .gs-rel-type-story,
 .daily-list li{padding:12px 14px;border-radius:14px;font-size:15px}
 .daily-list li button{min-width:36px;min-height:36px}
 @media (max-width:640px){.cd-body,.daily-card,.daily-practice{padding:18px 16px}}
+
+/* ── 成语 ↔ 故事 ↔ 事件 ↔ 人物 ↔ 典籍 互链模块 ── */
+.gs-event-banner{display:block;margin:.75rem 0;padding:1rem 1.15rem;border:1px solid var(--line,#e6dccb);border-radius:18px;background:var(--card,#fffdf7);text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}
+.gs-event-banner:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(90,64,36,.12)}
+.gs-event-banner span{display:inline-block;font-size:.8rem;color:var(--muted,#7c6a55);margin-bottom:.25rem}
+.gs-event-banner b{display:block;font-size:1.2rem;margin:.15rem 0}
+.gs-event-banner p{margin:.35rem 0 .55rem;color:var(--ink-2,#4b4034);line-height:1.7}
+.gs-event-banner em{font-style:normal;font-weight:700;color:var(--accent,#b4542d)}
+.gs-timeline{list-style:none;margin:.8rem 0 0;padding:0}
+.gs-timeline li{position:relative;padding:0 0 1.05rem 1.5rem;border-left:2px solid var(--line,#e6dccb)}
+.gs-timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+.gs-timeline li::before{content:"";position:absolute;left:-6px;top:.35rem;width:10px;height:10px;border-radius:50%;background:var(--accent,#b4542d);box-shadow:0 0 0 3px var(--bg,#fbf6ec)}
+.gs-tl-time{display:block;font-weight:700;color:var(--accent-2,#7a4b1f);font-size:.92rem;margin-bottom:.2rem}
+.gs-timeline p{margin:0;line-height:1.8}
+.cd-chip-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin:.55rem 0 1.1rem}
+.cd-chip{display:block;padding:.8rem .95rem;border:1px solid var(--line,#e6dccb);border-radius:14px;background:var(--card,#fffdf7);text-decoration:none;color:inherit}
+.cd-chip:hover{border-color:var(--accent,#b4542d)}
+.cd-chip b{display:block;font-size:1.02rem;margin-bottom:.2rem}
+.cd-chip span{display:block;font-size:.86rem;line-height:1.65;color:var(--muted,#7c6a55)}
+.cd-chengyu-web h2{margin-top:1.4rem}
+
+/* 故事馆三轨专题与扩展内容类型 */
+.gs-kind-culture{--kc:#8d6e4a}.gs-kind-world{--kc:#4a6f8a}
+:root[data-theme="dark"] .gs-kind-culture{--kc:#d3b38b}:root[data-theme="dark"] .gs-kind-world{--kc:#8bb8d6}
+.gs-topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.gs-topic-card{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:inherit;text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.gs-topic-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.gs-topic-count{font-size:12px;color:var(--muted)}
+.gs-topic-card b{font-size:17px;line-height:1.35}
+.gs-topic-card p{margin:0;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.gs-topic-card em{font-style:normal;font-size:13px;color:var(--accent);margin-top:auto}
+@media(max-width:900px){.gs-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.gs-topic-grid{grid-template-columns:1fr}}

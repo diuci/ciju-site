@@ -73,6 +73,7 @@ try {
 
   // 2b. 全部故事页：已读故事卡真正点亮「已读」标记
   await page.goto(`${BASE}/gushi/quanbu/`, { waitUntil: 'networkidle', timeout: 30000 })
+  await page.waitForFunction(() => document.readyState === 'complete' && !!window.DiuciGushiRead, null, { timeout: 30000 })
   const allState = await page.evaluate(() => {
     const card = document.querySelector('a[data-gs-slug="wan-bi-gui-zhao"]')
     return { read: card?.classList.contains('is-read') || false, markShown: card?.querySelector('[data-gs-read]')?.hidden === false }

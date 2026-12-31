@@ -105,7 +105,7 @@ test('构建产物移除 retired 路由、数据、脚本和样式，保留今�
   assert.equal((sitemap.match(/<loc>/g) || []).length, expectedLocs);
   assert.ok(expectedLocs >= 130, `故事馆与核心入口应完整进 sitemap：${expectedLocs}`);
   for (const p of ['/xiehouyu/', '/chengyu/', '/mingyan/', '/duilian/', '/yanyu/', '/daily/', '/gushi/', '/gushi/quanbu/', '/gushi/lu/', '/gushi/renwu/', '/gushi/shu/', '/gushi/shidai/', '/gushi/mao-sui-zi-jian/']) assert.ok(sitemap.includes(p), '站点地图应含 ' + p);
-  assert.ok(!sitemap.includes('ciju.net') && !/works|games/.test(sitemap));
+  assert.ok(!sitemap.includes('ciju.net') && !/\/works\/|\/games\//.test(sitemap));
   assert.match(read('www/robots.txt'), /Disallow: \/works\//);
   assert.match(read('www/robots.txt'), /Disallow: \/games\//);
   assert.ok(read('www/llms.txt').startsWith('# 积累馆'));
